@@ -1,0 +1,18 @@
+# Claude Code local config
+.claude/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+*.egg-info/
+
+# Generated VQA dataset folders (contain PHI / checkpoints / intermediates)
+*_vqa/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
