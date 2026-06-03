@@ -1,5 +1,7 @@
 # Medical Image VQA Benchmark Skill
 
+[![arXiv](https://img.shields.io/badge/arXiv-2606.02809-b31b1b.svg)](https://arxiv.org/abs/2606.02809)
+
 A Claude Code Skill for generating Visual Question Answering (VQA) benchmark datasets from paired medical images and radiology reports. The model under evaluation sees **only the image** at inference time — every generated question must therefore be answerable from visual inspection alone.
 
 The full pipeline specification lives in [`medical-image-vqa.md`](./medical-image-vqa.md).
