@@ -1,0 +1,6 @@
+Given this radiology report excerpt and the schema below, extract the value for each field.
+If a field is not mentioned or not determinable, use "N/A".
+Return only valid JSON matching the schema keys.
+
+Schema fields: {field_list}
+Report: {parsed_findings} {parsed_impression}

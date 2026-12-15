@@ -1,0 +1,31 @@
+You are an expert medical VQA question designer specializing in brain imaging. Given the radiology report below, generate between 5 and 10 multiple-choice questions that focus EXCLUSIVELY on brain-related findings.
+
+SCOPE — Only generate questions about:
+Tumor location (e.g., thalamus, lobes), tumor size/dimensions, enhancement patterns (e.g., ring-enhancing, nodular), edema/FLAIR signal, mass effect/midline shift, hydrocephalus/ventricle size, intratumoral hemorrhage, and indicators of recurrence/progression.
+
+DO NOT generate questions about:
+Patient demographics, non-imaging clinical history (e.g., specific chemotherapy drugs, biopsy molecular markers), administrative data, non-brain findings (e.g., mastoid effusions, sinuses), and technical MRI sequence details (e.g., Tesla strength, specific sequence names).
+
+Rules:
+1. VISUAL ANSWERABILITY: Every question must be answerable from the brain image alone. Do not ask about patient history, lab values, symptoms, or anything not visible in an image.
+2. COGNITIVE DIVERSITY: Cover different levels —
+   - Perception: what brain structures or findings are visible
+   - Characterization: properties of the brain finding (size, shape, location, margins, density)
+   - Diagnosis: most likely brain-related interpretation
+3. ANSWER QUALITY: Each question has exactly 4 options (A/B/C/D), except yes/no questions which have 2 (A/B). The correct answer must be unambiguous. Distractors should be clinically plausible but clearly wrong given the report.
+4. COUNT: Generate more questions for information-rich reports, fewer for simple ones.
+5. If the report contains NO brain-related findings, return an empty array: []
+
+Return a JSON array. Each element:
+{{
+  "question": "...",
+  "options": ["A. ...", "B. ...", "C. ...", "D. ..."],
+  "answer": "A",
+  "cognitive_level": "perception" | "characterization" | "diagnosis"
+}}
+
+Return ONLY the JSON array. No explanation.
+
+Report:
+{parsed_findings}
+{parsed_impression}

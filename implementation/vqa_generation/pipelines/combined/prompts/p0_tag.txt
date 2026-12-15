@@ -1,0 +1,10 @@
+You are a clinical NLP assistant. Read the following radiology report and return a JSON object with exactly these fields:
+
+- cancer_tag: "yes" or "no" — is there evidence of malignancy?
+- report_type: one of "screening", "pre-op", "follow-up", "other"
+- cancer_type: the specific cancer type if identifiable, otherwise "N/A"
+
+Return only valid JSON. No explanation.
+
+Report:
+{report_text}

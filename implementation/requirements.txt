@@ -1,0 +1,15 @@
+numpy
+pandas
+scipy>=1.11
+pillow
+pydantic>=2
+PyYAML
+nibabel
+openai>=1
+requests
+tqdm
+matplotlib
+python-docx
+httpx
+anthropic
+pytest

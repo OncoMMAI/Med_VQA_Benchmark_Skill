@@ -1,0 +1,41 @@
+backend: claude
+model_name: us.anthropic.claude-opus-4-6-v1
+llm_port: 8003
+modality: CT
+system_prompt: 'You are a board-certified thoracic radiologist specializing in lung
+  cancer screening.
+
+  Your task is to examine the provided chest CT images of patients undergoing lung
+  cancer
+
+  screening or chest imaging. Systematically analyze the imaging features (lung nodules,
+
+  lymphadenopathy, pleural effusion, lung opacity, and other thoracic findings).
+
+  Based on these radiological findings, answer the accompanying multiple-choice questions.
+
+  Ensure your choices are clinically grounded.
+
+  '
+input_file: ../datasets/lung_ct/mcq/unified_specific_lung.json
+output_file: ../artifacts/benchmark_results/standard/lung/specific/claude_specific_lung.json
+image_grid_split: 1
+max_workers: 16
+max_retries: 3
+max_tokens: 8192
+seed: 42
+limit_cases: null
+force_overwrite: false
+valid_only: true
+sample_questions: 1000
+sample_mode: question
+max_image_size: 1536
+save_interval: 25
+log_interval: 100
+debug: false
+nifti_mode: ct_lung
+ct_window:
+- -1200
+- 200
+pil_patterns:
+  default: '*.png'

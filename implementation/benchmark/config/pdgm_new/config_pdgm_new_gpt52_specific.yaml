@@ -1,0 +1,24 @@
+backend: openai
+model_name: gpt-5.2-2025-12-11
+llm_port: 8003
+modality: MRI
+system_prompt: auto
+input_file: ../datasets/pdgm_new/mcq/unified_specific_pdgm_new.json
+output_file: ../artifacts/benchmark_results/standard/pdgm_new/specific/gpt52_specific_pdgm_new.json
+image_grid_split: 1
+max_workers: 40
+max_retries: 3
+max_tokens: 45536
+seed: 42
+limit_cases: null
+force_overwrite: false
+valid_only: false
+sample_questions: null
+sample_mode: case
+max_image_size: null
+save_interval: 25
+log_interval: 100
+debug: false
+nifti_mode: mri
+pil_patterns:
+  default: '*.png'

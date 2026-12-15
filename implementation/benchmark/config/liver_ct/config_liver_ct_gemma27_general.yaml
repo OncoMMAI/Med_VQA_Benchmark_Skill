@@ -1,0 +1,23 @@
+backend: vllm
+model_name: google/medgemma-27b-it
+llm_port: 8003
+modality: CT
+system_prompt: auto
+input_file: ../datasets/liver_ct/mcq/unified_general_ct.json
+output_file: ../artifacts/benchmark_results/standard/liver_ct/general/gemma27_general_liver_ct.json
+image_grid_split: 1
+max_workers: 8
+max_retries: 3
+max_tokens: 45536
+seed: 42
+limit_cases: null
+force_overwrite: false
+save_interval: 25
+log_interval: 100
+debug: false
+pil_patterns:
+  default: '*_6x6.png'
+  Arterial: Arterial_6x6.png
+  Portal_venous: Portal_venous_6x6.png
+  Delay: Delay_6x6.png
+  Non-contrast: Non-contrast_6x6.png

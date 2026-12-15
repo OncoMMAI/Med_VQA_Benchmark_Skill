@@ -1,0 +1,77 @@
+{
+  "_comment": "Output schema contract for medical-image-vqa skill. Every record in vqa_dataset.json must match this structure.",
+  "_schema": {
+    "question_id": "string — unique identifier, format q1_NNNNN or q2_NNNNN",
+    "image_path": "string — absolute path to the image file on the server",
+    "modality": "string — CT | MRI | unknown",
+    "report_type": "string — screening | pre-op | follow-up | other",
+    "question": "string — the question shown to the model",
+    "options": "array of strings — each formatted as 'A. <text>', 'B. <text>', etc. Length 2 (yes/no) or 4 (multi-choice)",
+    "answer": "string — single uppercase letter matching one of the option labels",
+    "question_type": "string — type1 | type2",
+    "source_field": "string or null — for type1: the schema field name; for type2: null",
+    "cognitive_level": "string or null — for type2: perception | characterization | diagnosis; for type1: null"
+  },
+  "_examples": [
+    {
+      "question_id": "q1_00001",
+      "image_path": "/data/images/case_001.dcm",
+      "modality": "CT",
+      "report_type": "pre-op",
+      "question": "Is there a tumor present in this image?",
+      "options": ["A. Yes", "B. No"],
+      "answer": "A",
+      "question_type": "type1",
+      "source_field": "has_tumor",
+      "cognitive_level": null
+    },
+    {
+      "question_id": "q1_00002",
+      "image_path": "/data/images/case_001.dcm",
+      "modality": "CT",
+      "report_type": "pre-op",
+      "question": "In which organ is the tumor located?",
+      "options": ["A. Liver", "B. Kidney", "C. Lung", "D. Pancreas"],
+      "answer": "A",
+      "question_type": "type1",
+      "source_field": "tumor_location",
+      "cognitive_level": null
+    },
+    {
+      "question_id": "q2_00001",
+      "image_path": "/data/images/case_001.dcm",
+      "modality": "CT",
+      "report_type": "pre-op",
+      "question": "Where is the primary tumor located?",
+      "options": ["A. Left lobe of liver", "B. Right kidney", "C. Lung", "D. Pancreas"],
+      "answer": "A",
+      "question_type": "type2",
+      "source_field": null,
+      "cognitive_level": "perception"
+    },
+    {
+      "question_id": "q2_00002",
+      "image_path": "/data/images/case_001.dcm",
+      "modality": "CT",
+      "report_type": "pre-op",
+      "question": "How would you describe the margins of the hepatic lesion?",
+      "options": ["A. Well-defined and smooth", "B. Irregular and spiculated", "C. Lobulated", "D. Poorly defined"],
+      "answer": "B",
+      "question_type": "type2",
+      "source_field": null,
+      "cognitive_level": "characterization"
+    },
+    {
+      "question_id": "q2_00003",
+      "image_path": "/data/images/case_001.dcm",
+      "modality": "CT",
+      "report_type": "pre-op",
+      "question": "What is the most likely diagnosis based on this imaging?",
+      "options": ["A. Hepatocellular carcinoma", "B. Hepatic hemangioma", "C. Focal nodular hyperplasia", "D. Simple hepatic cyst"],
+      "answer": "A",
+      "question_type": "type2",
+      "source_field": null,
+      "cognitive_level": "diagnosis"
+    }
+  ]
+}

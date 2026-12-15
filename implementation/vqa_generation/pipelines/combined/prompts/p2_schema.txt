@@ -1,0 +1,23 @@
+You are a clinical feature extraction expert specializing in {TOPIC} imaging. Below are {N} radiology report excerpts from {report_type} cases.
+
+Identify the clinical features that appear frequently and consistently across these reports.
+For each feature:
+1. Give it a short snake_case field name
+2. List all values it can take (be exhaustive but not redundant)
+3. Mark whether it is binary (yes/no only) or multi-value
+
+SCOPE CONSTRAINT:
+- Only include features directly related to {TOPIC} anatomy and pathology.
+- Include: {TOPIC_INCLUDE}
+- Exclude: {TOPIC_EXCLUDE}
+- Only include features that a radiologist could determine by looking at the image alone — not features that require clinical history, lab results, or patient metadata.
+
+Return a JSON schema object. Example format:
+{{
+  "has_tumor": ["yes", "no"],
+  "tumor_laterality": ["left", "right", "bilateral", "midline", "N/A"],
+  "tumor_size_category": ["<1cm", "1-3cm", ">3cm", "N/A"]
+}}
+
+Report excerpts:
+{excerpts}

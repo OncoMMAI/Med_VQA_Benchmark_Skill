@@ -1,0 +1,33 @@
+backend: vllm
+model_name: google/medgemma-27b-it
+llm_port: 8005
+modality: MRI
+system_prompt: 'You are a board-certified abdominal radiologist specializing in liver
+  MRI (LI-RADS).
+
+  Review the provided multiphasic MRI images carefully. The images are axial slices
+  from
+
+  different MRI sequences (T1pre, arterial, portal venous, delayed, T2, DWI, etc.).
+
+  Answer the multiple-choice question using only the visible imaging findings.
+
+  If the finding cannot be determined reliably, choose the explicit indeterminate
+
+  or unknown option when present.
+
+  '
+input_file: ../datasets/liver_mri/mcq/unified_specific_mri.json
+output_file: ../artifacts/benchmark_results/standard/liver_mri/specific/gemma27_specific_liver_mri.json
+image_grid_split: 1
+max_workers: 8
+max_retries: 3
+max_tokens: 45536
+seed: 42
+limit_cases: null
+force_overwrite: false
+save_interval: 25
+log_interval: 100
+debug: false
+pil_patterns:
+  default: '{type}/*.png'

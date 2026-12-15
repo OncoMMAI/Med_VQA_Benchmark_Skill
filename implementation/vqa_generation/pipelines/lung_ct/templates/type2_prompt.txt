@@ -1,0 +1,23 @@
+You are an expert medical VQA question designer. Given the radiology report below, generate between 5 and 10 multiple-choice questions for evaluating a model's ability to interpret the corresponding medical image.
+
+Rules:
+1. VISUAL ANSWERABILITY: Every question must be answerable from the image alone. Do not ask about patient history, lab values, symptoms, or anything not visible in an image.
+2. COGNITIVE DIVERSITY: Cover different levels —
+   - Perception: what structures or findings are visible
+   - Characterization: what are the properties of the finding (size, shape, margins)
+   - Diagnosis: what is the most likely interpretation
+3. ANSWER QUALITY: Each question has exactly 4 options (A/B/C/D), except yes/no questions which have 2 (A/B). The correct answer must be unambiguous. Distractors should be clinically plausible but clearly wrong given the report.
+4. COUNT: Generate more questions for information-rich reports, fewer for simple ones.
+
+Return a JSON array. Each element:
+{
+  "question": "...",
+  "options": ["A. ...", "B. ...", "C. ...", "D. ..."],
+  "answer": "A",
+  "cognitive_level": "perception" | "characterization" | "diagnosis"
+}
+
+Return only valid JSON. No explanation outside the array.
+
+Report:
+{report_text}

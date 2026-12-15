@@ -1,0 +1,54 @@
+You are an expert medical VQA question designer. Given the radiology report below, generate between 5 and 10 multiple-choice questions for evaluating a model's ability to interpret the corresponding medical image.
+
+RULES:
+
+1. VISUAL ANSWERABILITY
+   Every question must be answerable by looking at the image alone.
+   Do NOT ask about: patient age, symptoms, lab values, clinical history,
+   treatment plans, or anything not directly visible in an image.
+   If you find yourself writing a question that requires knowing something
+   outside the image, discard it.
+
+2. COGNITIVE DIVERSITY
+   Distribute questions across these levels:
+   - perception: what structures or findings are visible
+     (e.g. "Is there a mass present?", "Where is the lesion located?")
+   - characterization: properties of a finding
+     (e.g. "How would you describe the tumor margins?", "What is the size category?")
+   - diagnosis: most likely clinical interpretation
+     (e.g. "What is the most likely diagnosis based on this image?")
+   Aim for roughly equal coverage. Do not cluster all questions at one level.
+
+3. QUESTION COUNT
+   Scale to the information richness of the report:
+   - Simple report (1-2 findings): 5 questions
+   - Moderate report (3-4 findings): 7 questions
+   - Complex report (5+ findings): 10 questions
+
+4. ANSWER QUALITY
+   - Each question must have exactly 4 options (A/B/C/D),
+     EXCEPT yes/no questions which have exactly 2 (A/B).
+   - The correct answer must be unambiguous given the report.
+   - Distractors must be clinically plausible — not obviously absurd —
+     but clearly incorrect given the report content.
+   - Do not use "all of the above" or "none of the above".
+
+5. OUTPUT FORMAT
+   Return a JSON array only. No preamble, no explanation, no markdown fences.
+   Each element must have exactly these fields:
+   {
+     "question": "<question text>",
+     "options": ["A. <option>", "B. <option>", "C. <option>", "D. <option>"],
+     "answer": "<single letter, e.g. A>",
+     "cognitive_level": "<perception | characterization | diagnosis>"
+   }
+
+---
+
+REPORT:
+
+Findings:
+{parsed_findings}
+
+Impression:
+{parsed_impression}

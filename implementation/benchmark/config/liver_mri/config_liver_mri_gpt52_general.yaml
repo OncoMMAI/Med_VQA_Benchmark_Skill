@@ -1,0 +1,37 @@
+backend: openai
+model_name: gpt-5.2-2025-12-11
+llm_port: 8003
+modality: MRI
+system_prompt: 'You are a board-certified abdominal radiologist specializing in liver
+  MRI (LI-RADS).
+
+  Review the provided multiphasic MRI images carefully. The images are axial slices
+  from
+
+  different MRI sequences (T1pre, arterial, portal venous, delayed, T2, DWI, etc.).
+
+  Answer the multiple-choice question using only the visible imaging findings.
+
+  If the finding cannot be determined reliably, choose the explicit indeterminate
+
+  or unknown option when present.
+
+  '
+input_file: ../datasets/liver_mri/mcq/unified_general_mri.json
+output_file: ../artifacts/benchmark_results/standard/liver_mri/general/gpt52_general_liver_mri.json
+image_grid_split: 1
+max_workers: 16
+max_retries: 3
+max_tokens: 45536
+seed: 42
+limit_cases: null
+force_overwrite: false
+valid_only: true
+sample_questions: 1000
+sample_mode: question
+max_image_size: 1536
+save_interval: 25
+log_interval: 100
+debug: false
+pil_patterns:
+  default: '{type}/*.png'

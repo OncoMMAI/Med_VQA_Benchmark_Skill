@@ -8,6 +8,10 @@ The full pipeline specification lives in [`medical-image-vqa.md`](./medical-imag
 ![Pipeline overview](fig/pipeline.png)
 ---
 
+## Reference implementation
+
+The [implementation guide](implementation/README.md) includes the Python generation pipelines, screening prompts, image and blind evaluation protocols, controls, scoring and statistical analyses. Start with the [offline synthetic test](implementation/smoke.py). The study images, reports, generated test questions and model responses remain private. The original skill below can be used independently.
+
 ## What it does
 
 Given a collection of radiology reports with associated images, the skill produces a structured MCQ dataset suitable for benchmarking medical image understanding models. Each report yields two kinds of questions:

@@ -1,0 +1,14 @@
+artifacts/
+__pycache__/
+*.sqlite*
+*.jsonl
+*.csv
+*.xlsx
+*.log
+.env*
+*.nii*
+*.dcm
+*.png
+*.jpg
+vqa_generation/data_sources/
+**/assets/*
