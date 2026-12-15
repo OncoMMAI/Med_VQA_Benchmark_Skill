@@ -9,6 +9,8 @@ From this directory in an isolated Python 3.11 environment, run
 ```sh
 python -m pip install -r requirements.txt
 python -B smoke.py
+python -B demo_generation.py
+python -B -m pytest -q -p no:cacheprovider benchmark/scripts/test_round2_controls.py test_balancing.py
 sha256sum -c SHA256SUMS
 ```
 
@@ -34,6 +36,12 @@ The example builds two structured questions, validates a mocked narrative respon
 | Numerical comparison with the study documents | round2_check.py, round2_verify.py |
 
 The analysis inputs include a table of eligible questions (cohort, patient key, item key, answer position, grouped template and eligibility), a long prediction table (item key, model, arm, validity and correctness) and paired control scores. No clinical data, patient-linked outputs, reader database, original manuscripts or service credentials are distributed. Reference scripts preserve historical cohort assumptions. A local synthetic test checks selected components and cannot reproduce the study estimates.
+
+## Interpreting the generation and repeat examples
+
+The ten-stage demo starts with one invented record. It simulates model replies and approval of a toy field and question template. It runs the numbered Python stages in temporary storage and checks that shuffling preserves the correct option content. Real schemas and templates require human review. In the brain implementation, the final item check sees the question, choices and designated answer only. It does not independently verify the report or assess image pixels. Audit its decisions before reuse, including its historical fallback when parsing fails.
+
+The original-order repeat uses round2_retest.py and round2_retest_stats.py with a frozen panel and locally configured service. The repetition measures changes in correctness on the same anchors. The control scripts require private inputs and institutional approval for model calls. The demo and regression tests do not invoke these services.
 
 ## Construction
 Start with vqa_generation/skill/SKILL.md. Cohort implementations supply schema, template, extraction, question-writing and report-check instructions. The brain and combined pipeline prompts are in their prompts and templates directories. The liver CT builders are in datasets/liver_ct/preparation. Runtime assets including answer pools must be generated locally. The five complete screening instructions are in prompts/screening. The per-question request builder is revision_filter_full.py and the risk scoring entry point is revision_filter_risk_full.py. No original reports, patient examples, generated items or completions are included.
