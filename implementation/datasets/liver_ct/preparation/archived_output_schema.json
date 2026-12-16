@@ -1,0 +1,28 @@
+{
+  "accession": "string",
+  "universal_answers": {
+    "U1_any_lesion": {
+      "answer": "string",
+      "phase": [
+        "..."
+      ],
+      "evidence": "string"
+    }
+  },
+  "specific_questions": [
+    {
+      "template_id": "string",
+      "question": "string",
+      "options": {
+        "A": "...",
+        "B": "..."
+      },
+      "correct_option": "A",
+      "phase": [
+        "..."
+      ],
+      "anchors": {},
+      "evidence": "string"
+    }
+  ]
+}

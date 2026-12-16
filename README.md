@@ -2,7 +2,7 @@
 
 [![arXiv](https://img.shields.io/badge/arXiv-2606.02809-b31b1b.svg)](https://arxiv.org/abs/2606.02809)
 
-A Claude Code Skill for generating Visual Question Answering (VQA) benchmark datasets from paired medical images and radiology reports. The model under evaluation sees **only the image** at inference time — every generated question must therefore be answerable from visual inspection alone.
+A Claude Code Skill for generating Visual Question Answering (VQA) benchmark datasets from paired medical images and radiology reports. Models receive questions and choices with or without imaging montages. Source reports are withheld during evaluation.
 
 The full pipeline specification lives in [`medical-image-vqa.md`](./medical-image-vqa.md).
 ![Pipeline overview](fig/pipeline.png)
@@ -117,3 +117,8 @@ The final artifact is `ROOT/vqa_dataset.json`. Each entry looks like:
 ├── checkpoints/
 └── examples/
 ```
+
+
+## Study scope
+
+The five cohorts are liver CT, liver MRI, lung CT and two brain MRI cohorts. Pancreas CT appears in exploratory tools and examples only and was excluded from the five-cohort evaluation. See [liver workflow provenance](implementation/datasets/README.md) for the distinction between recovered templates and example code. The software is distributed under the [Apache License 2.0](LICENSE).

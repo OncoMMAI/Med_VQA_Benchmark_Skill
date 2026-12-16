@@ -1,0 +1,22 @@
+{
+  "title": "An Automated, Contamination-Resistant VQA Benchmark for Vision–Language Models on Oncology Imaging Montages",
+  "creators": [
+    {
+      "name": "Liu, Bo",
+      "affiliation": "University of California, San Francisco"
+    },
+    {
+      "name": "Lin, Hui",
+      "affiliation": "University of California, San Francisco"
+    }
+  ],
+  "upload_type": "software",
+  "license": "Apache-2.0",
+  "description": "Generation skill and reference implementation for an oncology imaging benchmark. Includes synthetic examples, cohort-specific templates, screening and evaluation protocols, and paired analyses. Clinical data are excluded.",
+  "keywords": [
+    "medical imaging",
+    "visual question answering",
+    "oncology",
+    "benchmarking"
+  ]
+}

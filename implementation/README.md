@@ -10,7 +10,7 @@ From this directory in an isolated Python 3.11 environment, run
 python -m pip install -r requirements.txt
 python -B smoke.py
 python -B demo_generation.py
-python -B -m pytest -q -p no:cacheprovider benchmark/scripts/test_round2_controls.py test_balancing.py
+python -B -m pytest -q -p no:cacheprovider benchmark/scripts/test_round2_controls.py test_balancing.py test_revision.py
 sha256sum -c SHA256SUMS
 ```
 
