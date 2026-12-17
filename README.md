@@ -124,8 +124,3 @@ The final artifact is `ROOT/vqa_dataset.json`. Each entry looks like:
 ## Study scope
 
 The five cohorts are liver CT, liver MRI, lung CT and two brain MRI cohorts. Pancreas CT appears in exploratory tools and examples only and was excluded from the five-cohort evaluation. See [liver workflow provenance](implementation/datasets/README.md) for the distinction between recovered templates and example code. The software is distributed under the [Apache License 2.0](LICENSE).
-
-
-## TODO
-
-- [ ] Add the original liver MRI question-generation scripts, prompts and rendering code after verification and clearance for public release. The current reference examples include the preserved templates, converter and a reconstructed prompt.
