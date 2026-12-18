@@ -54,7 +54,7 @@ Valid options: {valid_options}
 Observed: {json.dumps(values)}"""
 
     try:
-        response = call_llm(prompt, temperature=0)
+        response = call_llm(prompt)
         start = response.find("[")
         end = response.rfind("]")
         if start == -1 or end == -1:

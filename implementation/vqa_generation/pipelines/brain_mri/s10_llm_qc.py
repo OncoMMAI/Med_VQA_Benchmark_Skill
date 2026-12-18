@@ -1,9 +1,7 @@
 """
-Step 10: LLM-based quality check with high parallelism and checkpoint/resume.
+Step 10: LLM-based quality check with checkpoint/resume.
 Operates on the rule-filtered vqa_dataset.json.
 
-Optimizations vs naive approach:
-- 32 parallel workers (saturate local model throughput)
 - Minimal prompt (short input -> faster generation)
 - Structured output constraint (just JSON bool + short reason)
 - Checkpoint every result (kill-safe, resume without re-processing)
@@ -25,7 +23,7 @@ CHECKPOINT_FILE = os.path.join(ROOT, "qc_checkpoint.jsonl")
 OUTPUT_FILE = os.path.join(ROOT, "vqa_dataset_qc.json")
 REJECTED_FILE = os.path.join(ROOT, "qc_rejected.json")
 
-MAX_WORKERS = 32
+MAX_WORKERS = int(os.getenv("VQA_LLM_MAX_WORKERS", "1"))
 
 # Optimized prompt: minimal context, constrained output format.
 # Key insight from prior run analysis:
@@ -55,7 +53,7 @@ def check_one(q):
     opts = " | ".join(q["options"])
     prompt = PROMPT.format(question=q["question"], options=opts, answer=q["answer"])
     try:
-        resp = call_llm(prompt, temperature=0, timeout=120)
+        resp = call_llm(prompt, timeout=120)
         start = resp.find("{")
         end = resp.rfind("}")
         if start == -1 or end == -1:

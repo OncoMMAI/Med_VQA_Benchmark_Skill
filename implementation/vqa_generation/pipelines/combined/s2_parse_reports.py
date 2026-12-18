@@ -13,7 +13,7 @@ CODE_ROOT = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.environ.get("VQA_OUTPUT_DIR", os.path.join(CODE_ROOT, "..", "..", "..", "artifacts", "vqa_generation", "combined", "current")))
 INPUT_FILE = os.path.join(ROOT, "filtered_reports.jsonl")
 PROMPT_PATH = os.path.join(CODE_ROOT, "prompts", "p1_parse.txt")
-MAX_WORKERS = 8
+MAX_WORKERS = int(os.getenv("VQA_LLM_MAX_WORKERS", "1"))
 
 
 def load_prompt():

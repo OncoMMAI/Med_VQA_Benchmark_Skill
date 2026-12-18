@@ -14,16 +14,16 @@ from typing import Any, Dict, List, Mapping, Sequence, Tuple
 
 try:
     from conversation_prompts_liver_ct import (
-        CASE_SPECIFIC_TEMPLATES,
-        UNIVERSAL_QUESTION_SPECS,
+        template_library as CASE_SPECIFIC_TEMPLATES,
+        universal_question_specs as UNIVERSAL_QUESTION_SPECS,
     )
 except ModuleNotFoundError:
     _THIS_DIR = Path(__file__).resolve().parent
     if str(_THIS_DIR) not in sys.path:
         sys.path.insert(0, str(_THIS_DIR))
     from conversation_prompts_liver_ct import (
-        CASE_SPECIFIC_TEMPLATES,
-        UNIVERSAL_QUESTION_SPECS,
+        template_library as CASE_SPECIFIC_TEMPLATES,
+        universal_question_specs as UNIVERSAL_QUESTION_SPECS,
     )
 
 DATASET_ROOT = Path(__file__).resolve().parents[1]

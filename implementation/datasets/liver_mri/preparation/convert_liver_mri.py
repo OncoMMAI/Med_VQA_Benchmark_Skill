@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Convert liver MRI VLM benchmark data into the unified JSON format consumed by benchmark_vqa.py.
+Convert liver MRI VLM benchmark data into the unified JSON format for evaluation.
 
 Reads
 -----

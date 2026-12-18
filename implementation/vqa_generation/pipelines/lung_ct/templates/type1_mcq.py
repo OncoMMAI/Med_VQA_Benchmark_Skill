@@ -77,7 +77,7 @@ def generate_type1_mcqs(structured_reports, answer_pool, schema):
     return questions
 
 if __name__ == "__main__":
-    with open("./vqa_generation/data_sources/lung_ct/sample_500.json", 'r') as f:
+    with open("./vqa_generation/data_sources/lung_ct/reports.json", 'r') as f:
         structured_reports = json.load(f)
     with open("./vqa_generation/pipelines/lung_ct/assets/answer_pool.json", 'r') as f:
         answer_pool = json.load(f)

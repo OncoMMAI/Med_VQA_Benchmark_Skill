@@ -1,19 +1,19 @@
-# Liver workflow provenance
+# Liver CT and MRI examples
 
-The CT archive used the instructions in `liver_ct/preparation/archived_system_prompt.txt` with the JSON returned by `build_user_prompt` in `conversation_prompts_liver_ct.py`, replacing the output_schema member with `archived_output_schema.json`. These static instructions and JSON structure were checked against the saved request archive. The separate `build_liver_ct_requests.py` is a later Azure runner with a different system message and payload. Its environment variables are AZURE_OPENAI_ENDPOINT, AZURE_OPENAI_DEPLOYMENT and AZURE_API_KEY. Use only an authorized service with appropriate local governance. No deployment or credential is bundled.
-
-## Liver MRI
-
-Run these commands from `liver_mri/preparation` with Python 3.10 or later. Use only de-identified inputs and keep reports, requests and images private.
+Run from this directory with Python 3.10 or later. Use de-identified inputs and keep generated files private.
 
 ```sh
-python build_liver_mri_requests.py cases.csv > requests.jsonl
-python -m pip install nibabel numpy Pillow
-python extract_phase_pngs.py phase.nii.gz ../images/rendered/001/PVP
+python liver_ct/preparation/build_liver_ct_requests.py ct.csv > ct_requests.jsonl
+python liver_mri/preparation/build_liver_mri_requests.py mri.csv > mri_requests.jsonl
 ```
 
-The offline builder uses the recovered [prompts](liver_mri/preparation/conversation_prompts_liver_mri.py), 20 universal questions, 18 case-specific templates and the original response schema. Supply one row per lesion with `Encrypted Accession Number`, `Findings` and `Impression`. The builder extracts the `Liver:` section of Findings and retains the impression. See `row_to_lesion_obj` for optional fields. Each line contains messages and a response format for one examination. Choose an authorized model separately. The script makes no network calls.
+Each builder groups lesion rows by `Encrypted Accession Number`. Repeat the same `Findings` and `Impression` for each row of an examination. Both scripts write one request per examination without calling a model.
 
-Supply one selected phase per volume. For 4D input the renderer uses the first volume. It reorients the volume to canonical axes, scales intensities between the 1st and 99.5th percentiles and saves 36 evenly sampled axial slices as grayscale PNGs. See `convert_liver_mri.py` for the expected model output and image paths. The older `example_prompt.py` is a separate reconstruction.
+- CT combines the [system prompt](liver_ct/preparation/system_prompt.txt), [question templates](liver_ct/preparation/conversation_prompts_liver_ct.py) and [output schema](liver_ct/preparation/output_schema.json).
+- MRI extracts the liver section and uses [MRI prompts and templates](liver_mri/preparation/conversation_prompts_liver_mri.py) to select questions appropriate to the contrast agent.
 
-Use study-local storage for inputs and outputs. Never commit data. The study paired original and blind responses by case, question, answer key and ordered options. Use the same ordered options for all conditions.
+For image preparation, see the [CT grid builder](liver_ct/preparation/ct_volume_to_6x6_grid.py) and [MRI phase renderer](liver_mri/preparation/extract_phase_pngs.py). The MRI renderer accepts a selected phase and an output directory.
+
+```sh
+python liver_mri/preparation/extract_phase_pngs.py phase.nii.gz slices
+```

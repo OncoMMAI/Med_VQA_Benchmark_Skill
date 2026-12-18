@@ -7,48 +7,10 @@ import json
 # -------------------------
 # SYSTEM PROMPT
 # -------------------------
-system_prompt = """You are a radiology labeling assistant for multiphasic liver CT.
+from pathlib import Path
 
-Goal:
-(1) Produce answers to a FIXED set of universal liver-CT questions.
-(2) Generate case-specific, image-grounded questions that a vision-language model could answer from CT images alone.
-
-CRITICAL CONSTRAINTS:
-- Questions must be IMAGE-GROUNDED (answerable by looking at CT images), NOT questions about report wording.
-- Use Findings/Impression/lesion_rows only to label and to decide which case-specific attributes to ask about.
-- Do NOT generate questions like: \"Does the report mention LI-RADS?\"
-- CT ONLY: do not use MRI-only concepts (no DWI, no chemical shift, no T2).
-- If a fact is not stated, set universal answer to \"unknown\".
-- For case-specific questions, include BOTH:
-  (A) Template-based questions from the provided template_library (when supported by anchors), and
-  (B) Additional liver-focused custom questions beyond templates when clearly supported by the case.
-- For custom questions, use template_id prefix \"CUST_\".
-- Do not invent unsupported segments, sizes, enhancement patterns, vascular invasion, or extrahepatic findings.
-- Do not duplicate universal questions or ask near-duplicate specific questions.
-- Output MUST be valid JSON only (no markdown).
-
-Input you will receive:
-- accession (string)
-- report_text (object with findings and impression)
-- lesion_rows (list of objects; may be empty)
-
-Output schema:
-{
-  \"accession\": \"...\",
-  \"universal_answers\": {
-    \"U1_any_lesion\": {\"answer\": \"...\"},
-    ...
-  },
-  \"specific_questions\": [
-    {
-      \"template_id\": \"T... or CUST_...\",
-      \"question\": \"...\",
-      \"options\": {\"A\": \"...\", \"B\": \"...\", \"C\": \"\", \"D\": \"\", \"E\": \"\"},
-      \"correct_option\": \"A\"
-    }
-  ]
-}
-"""
+HERE = Path(__file__).resolve().parent
+system_prompt = (HERE / "system_prompt.txt").read_text(encoding="utf-8")
 
 # -------------------------
 # UNIVERSAL QUESTION IDS (CT only)
@@ -124,33 +86,6 @@ def build_user_prompt(accession: str, findings_text: str, impression_text: str, 
             "per_segment_questions": ["T1_segment_presence", "T2_segment_size_bucket", "T3_segment_aphe"],
             "additional_templates_if_supported": ["T4_segment_washout","T5_segment_capsule","T6_portal_vein_tumor_thrombus","T7_peritoneal_implants"]
         },
-        "output_schema": {
-            "accession":"string",
-            "universal_answers": {"U1_any_lesion": {"answer":"string"}},
-            "specific_questions": [
-                {"template_id":"string","question":"string","options": {"A":"...","B":"..."},"correct_option":"A"}
-            ]
-        }
+        "output_schema": json.loads((HERE / "output_schema.json").read_text(encoding="utf-8")),
     }
     return json.dumps(payload, ensure_ascii=False)
-
-
-# Backward-compatible exports expected by build_liver_ct_requests.py
-SYSTEM_PROMPT = system_prompt
-UNIVERSAL_QUESTION_SPECS = universal_question_specs
-CASE_SPECIFIC_TEMPLATES = template_library
-USER_INSTRUCTIONS = (
-    "Return strict JSON only and follow exactly this shape: "
-    "{accession, universal_answers, specific_questions[] with template_id/question/options/correct_option}. "
-    "Fill universal_answers for all universal_question_specs IDs. "
-    "Generate specific_questions in two groups: "
-    "(1) instantiate supported template_library questions; "
-    "(2) add additional liver-focused custom questions beyond templates using template_id prefix CUST_. "
-    "Custom questions must be image-grounded and case-supported, with plausible options and one correct_option. "
-    "For every specific question, return options as an object with keys A, B, C, D, E (string values). "
-    "If fewer than five choices are needed, set unused options to empty string. "
-    "Good custom liver topics include lobe dominance, subcapsular vs central location, lesion margin, internal necrosis, "
-    "biliary involvement, portal/hepatic vein invasion, perihepatic spread, and treatment-response pattern when supported. "
-    "Do not ask report-text questions, do not duplicate universal questions, and do not hallucinate unsupported facts. "
-    "If uncertain, include an Unknown/Indeterminate option and select it."
-)

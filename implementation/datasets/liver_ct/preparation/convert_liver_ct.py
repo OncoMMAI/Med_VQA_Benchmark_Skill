@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-Convert liver CT VLM benchmark data into the unified JSON format consumed by benchmark_vqa.py.
+Convert liver CT VLM benchmark data into the unified JSON format for evaluation.
 
 Reads
 -----
-  Liver_lesion_dataset_sampled_1000.csv
+  cases.csv
       Columns: "Encrypted Patient MRN", "Encrypted Accession Number"
   liver_ct_qagen_outputs/ct_qagen_{accn}.json
       Per-case QA labels (universal_answers + specific_questions).
@@ -37,7 +37,7 @@ from liver_ct_qa_payload_generator import generate_case_qa_payload
 
 DATASET_ROOT = _THIS_DIR.parent
 PROJECT_ROOT = DATASET_ROOT.parents[1]
-CASES_CSV = DATASET_ROOT / "manifests" / "Liver_lesion_dataset_sampled_1000.csv"
+CASES_CSV = DATASET_ROOT / "manifests" / "cases.csv"
 QAGEN_DIR = (
     PROJECT_ROOT / "artifacts" / "dataset_preparation" / "liver_ct"
     / "liver_ct_qagen_outputs"

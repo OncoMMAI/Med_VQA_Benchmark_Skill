@@ -1,7 +1,7 @@
 import json
 import os
 
-with open("./vqa_generation/data_sources/lung_ct/sample_500.json", 'r') as f:
+with open("./vqa_generation/data_sources/lung_ct/reports.json", 'r') as f:
     data = json.load(f)
 
 chunk_size = 50

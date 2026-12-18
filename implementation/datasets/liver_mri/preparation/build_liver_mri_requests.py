@@ -1,4 +1,4 @@
-"""Build liver MRI requests locally with the archived prompts (Python 3.10+).
+"""Build liver MRI requests locally with the supplied prompts (Python 3.10+).
 
     python build_liver_mri_requests.py cases.csv > requests.jsonl
 

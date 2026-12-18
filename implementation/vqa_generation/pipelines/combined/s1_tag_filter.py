@@ -12,7 +12,7 @@ from llm_utils import call_llm
 CODE_ROOT = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.environ.get("VQA_OUTPUT_DIR", os.path.join(CODE_ROOT, "..", "..", "..", "artifacts", "vqa_generation", "combined", "current")))
 PROMPT_PATH = os.path.join(CODE_ROOT, "prompts", "p0_tag.txt")
-MAX_WORKERS = 8
+MAX_WORKERS = int(os.getenv("VQA_LLM_MAX_WORKERS", "1"))
 
 
 def load_prompt():
@@ -23,7 +23,7 @@ def load_prompt():
 def tag_report(report, prompt):
     full_prompt = prompt.format(report_text=report["report_text"])
     try:
-        response = call_llm(full_prompt, temperature=0)
+        response = call_llm(full_prompt)
         start = response.find("{")
         end = response.rfind("}")
         if start == -1 or end == -1:

@@ -8,12 +8,12 @@ from typing import Literal, List
 from tqdm import tqdm
 
 # --- Configuration ---
-API_URL = "http://localhost:8003/v1/chat/completions"
-MODEL_NAME = "gemma4"
-INPUT_FILE = "./vqa_generation/data_sources/lung_ct/sample_500.json"
+API_URL = os.environ["VQA_API_URL"]
+MODEL_NAME = os.environ["VQA_LLM_MODEL"]
+INPUT_FILE = "./vqa_generation/data_sources/lung_ct/reports.json"
 OUTPUT_FILE = "./artifacts/vqa_generation/lung_ct/current/type2_all.json"
 CHECKPOINT_FILE = "./artifacts/vqa_generation/lung_ct/current/type2_checkpoint.jsonl"
-MAX_WORKERS = 8
+MAX_WORKERS = int(os.getenv("VQA_LLM_MAX_WORKERS", "1"))
 
 # --- Validation Model ---
 class MCQ(BaseModel):
@@ -78,11 +78,11 @@ def process_report(report):
     payload = {
         "model": MODEL_NAME,
         "messages": [{"role": "user", "content": prompt}],
-        "temperature": 0.7,
     }
 
     try:
-        response = requests.post(API_URL, json=payload, timeout=180)
+        headers = {"Authorization": "Bearer " + os.environ["VQA_API_KEY"]} if os.getenv("VQA_API_KEY") else {}
+        response = requests.post(API_URL, json=payload, headers=headers, timeout=180)
         response.raise_for_status()
         content = response.json()["choices"][0]["message"]["content"]
 

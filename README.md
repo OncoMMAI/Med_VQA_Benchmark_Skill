@@ -1,6 +1,5 @@
 # Medical Image VQA Benchmark Skill
 
-[Archived study software · v2026.12.16](https://doi.org/10.5281/zenodo.25291861)
 
 [![arXiv](https://img.shields.io/badge/arXiv-2606.02809-b31b1b.svg)](https://arxiv.org/abs/2606.02809)
 
@@ -12,7 +11,7 @@ The full pipeline specification lives in [`medical-image-vqa.md`](./medical-imag
 
 ## Reference implementation
 
-The [implementation guide](implementation/README.md) includes the Python generation pipelines, screening prompts, image and blind evaluation protocols, controls, scoring and statistical analyses. Start with the [offline synthetic test](implementation/smoke.py). The study images, reports, generated test questions and model responses remain private. The original skill below can be used independently.
+See the [generation examples](implementation/README.md) for an offline walkthrough, [liver CT and MRI request builders](implementation/datasets/README.md) and [screening prompts](implementation/prompts/screening).
 
 ## What it does
 
@@ -113,14 +112,9 @@ The final artifact is `ROOT/vqa_dataset.json`. Each entry looks like:
 ├── type2_all.json               # Step 5b output
 ├── type2_off_topic.json         # Step 6 backup
 ├── vqa_dataset.json             # Step 7 final output
-├── assets/                      # llm_config, schema, answer_pool, templates, output_schema
+├── assets/                      # schema, answer_pool, templates, output_schema
 ├── templates/                   # type1_mcq.py, type2_prompt.txt, quality_check_prompt.txt
 ├── prompts/                     # p0_tag, p1_parse, p2_schema, p3_template
 ├── checkpoints/
 └── examples/
 ```
-
-
-## Study scope
-
-The five cohorts are liver CT, liver MRI, lung CT and two brain MRI cohorts. Pancreas CT appears in exploratory tools and examples only and was excluded from the five-cohort evaluation. See [liver workflow provenance](implementation/datasets/README.md) for the distinction between recovered templates and example code. The software is distributed under the [Apache License 2.0](LICENSE).

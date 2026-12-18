@@ -33,7 +33,7 @@ from PIL import Image
 
 
 DATASET_ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_CSV = DATASET_ROOT / "manifests" / "Liver_lesion_dataset_sampled_1000.csv"
+DEFAULT_CSV = DATASET_ROOT / "manifests" / "cases.csv"
 DEFAULT_DATA_ROOT = (
     "/site/liver/"
     "datasets/organized_folder_mri_ct_liver_longitudinal"

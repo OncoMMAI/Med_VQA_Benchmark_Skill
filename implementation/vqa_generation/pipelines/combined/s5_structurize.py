@@ -15,7 +15,7 @@ INPUT_FILE = os.path.join(ROOT, "filtered_reports.jsonl")
 SCHEMA_PATH = os.path.join(CODE_ROOT, "assets", "schema.json")
 PROMPT_PATH = os.path.join(CODE_ROOT, "prompts", "p4_structurize.txt")
 OUTPUT_FILE = os.path.join(ROOT, "structured_reports.jsonl")
-MAX_WORKERS = 8
+MAX_WORKERS = int(os.getenv("VQA_LLM_MAX_WORKERS", "1"))
 
 
 def process_report(report, schema, prompt_template):

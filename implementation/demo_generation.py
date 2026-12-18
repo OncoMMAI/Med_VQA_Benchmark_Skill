@@ -20,7 +20,6 @@ def demo():
         code = p / "brain"
         code.mkdir()
         (code / "assets").mkdir()
-        (code / "assets/llm_config.json").write_text('{"max_workers":1}')
         for f in [*source.glob("s*.py"), source / "llm_utils.py"]:
             shutil.copyfile(f, code / f.name)
         for sub in ("prompts", "templates"):

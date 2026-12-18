@@ -180,70 +180,36 @@ All subsequent scripts must run inside this environment. Do not install packages
 
 **Goal**: Before any LLM calls are made, determine which API endpoint and model to use. **Do not assume or guess — ask the user.**
 
-### Human input required
+### Local service
 
-Present the following questions to the user and wait for their answers:
-
-```
-Before we proceed, I need to know which LLM backend to use for batch generation.
-
-1. API URL — e.g. http://localhost:8003/v1/chat/completions (vLLM/Ollama)
-              or https://api.openai.com/v1/chat/completions (OpenAI)
-2. Model name — e.g. gemma4, gpt-4o, llama3
-3. API key — required? If yes, provide the key or env var name (e.g. $OPENAI_API_KEY)
-4. Max concurrency — how many parallel requests? (default: 8)
-```
-
-**Do not proceed until the user provides at least the API URL and model name.**
-
-### Save configuration
-
-Write the user's answers to `ROOT/assets/llm_config.json`:
-
-```json
-{
-  "api_url": "http://localhost:8003/v1/chat/completions",
-  "model_name": "gemma4",
-  "api_key": null,
-  "max_workers": 8
-}
-```
+Use an authorized chat completions service. Read the full endpoint from `VQA_API_URL` and the model name from `VQA_LLM_MODEL`. Read optional credentials from `VQA_API_KEY` and concurrency from `VQA_LLM_MAX_WORKERS`. Never save credentials in the project.
 
 ### Shared API caller
 
-Write a reusable helper to `ROOT/llm_utils.py`. All subsequent LLM calls in the pipeline (Steps 0b, 1, 4a, 5b) must use this function — never call the API directly or use Claude Code's Agent tool as an LLM substitute.
+Write this helper to `ROOT/llm_utils.py`.
 
 ```python
-import json
-import requests
 import os
 
-_config = None
+import requests
 
-def _load_config():
-    global _config
-    if _config is None:
-        config_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "llm_config.json")
-        with open(config_path) as f:
-            _config = json.load(f)
-    return _config
 
-def call_llm(prompt: str, temperature: float = 0.7, timeout: int = 180) -> str:
-    """Send a chat completion request to the configured LLM backend.
-    Returns the raw content string from the first choice."""
-    cfg = _load_config()
-    headers = {"Content-Type": "application/json"}
-    if cfg.get("api_key"):
-        headers["Authorization"] = f"Bearer {cfg['api_key']}"
-
-    payload = {
-        "model": cfg["model_name"],
-        "messages": [{"role": "user", "content": prompt}],
-        "temperature": temperature,
-    }
-    resp = requests.post(cfg["api_url"], json=payload, headers=headers, timeout=timeout)
-    resp.raise_for_status()
-    return resp.json()["choices"][0]["message"]["content"]
+def call_llm(prompt: str, timeout: int = 180) -> str:
+    """Use the locally selected chat completion service."""
+    headers = {}
+    if key := os.getenv("VQA_API_KEY"):
+        headers["Authorization"] = f"Bearer {key}"
+    response = requests.post(
+        os.environ["VQA_API_URL"],
+        headers=headers,
+        json={
+            "model": os.environ["VQA_LLM_MODEL"],
+            "messages": [{"role": "user", "content": prompt}],
+        },
+        timeout=timeout,
+    )
+    response.raise_for_status()
+    return response.json()["choices"][0]["message"]["content"]
 ```
 
 ### Connectivity test
@@ -252,7 +218,7 @@ Before proceeding, run a quick smoke test:
 
 ```python
 from llm_utils import call_llm
-print(call_llm("Return the JSON object: {\"status\": \"ok\"}", temperature=0))
+print(call_llm("Return the JSON object: {\"status\": \"ok\"}"))
 ```
 
 If this fails, ask the user to verify the API URL and model name. **Do not continue until the test passes.**
@@ -694,7 +660,7 @@ Report:
 ### Batch runner
 
 Write a standalone script to `ROOT/generate_type2.py`. This script must:
-- Read configuration from `ROOT/assets/llm_config.json`
+- Read service details from the local environment
 - Use `requests` to call the API directly (NOT Claude Code's Agent tool)
 - Use `ThreadPoolExecutor` for concurrency
 - Support checkpoint-based resumption
@@ -709,15 +675,11 @@ from pydantic import BaseModel, field_validator
 from typing import Literal, List
 from tqdm import tqdm
 
-# ── Configuration (read from ROOT/assets/llm_config.json) ───────────────────
 ROOT = os.path.dirname(os.path.abspath(__file__))
-with open(os.path.join(ROOT, "assets", "llm_config.json")) as f:
-    LLM_CONFIG = json.load(f)
-
-API_URL = LLM_CONFIG["api_url"]
-MODEL_NAME = LLM_CONFIG["model_name"]
-API_KEY = LLM_CONFIG.get("api_key")
-MAX_WORKERS = LLM_CONFIG.get("max_workers", 8)
+API_URL = os.environ["VQA_API_URL"]
+MODEL_NAME = os.environ["VQA_LLM_MODEL"]
+API_KEY = os.getenv("VQA_API_KEY")
+MAX_WORKERS = int(os.getenv("VQA_LLM_MAX_WORKERS", "1"))
 
 INPUT_FILE = os.path.join(ROOT, "structured_reports.jsonl")  # adjust per dataset
 OUTPUT_FILE = os.path.join(ROOT, "type2_all.json")
@@ -764,7 +726,6 @@ def process_report(report):
     payload = {
         "model": MODEL_NAME,
         "messages": [{"role": "user", "content": prompt}],
-        "temperature": 0.7,
     }
 
     try:
@@ -1133,7 +1094,7 @@ Questions that fail the topic filter are never discarded silently — they are s
 
 ### J. LLM backend must be explicitly configured
 
-Never assume which LLM API to use. Do not use Claude Code's `Agent` tool as an LLM substitute for batch generation — it does not call the user's local inference server. Always ask the user for their API endpoint, model name, and concurrency preference in the "LLM Backend Configuration" step. Write a standalone Python script that calls the API via `requests` and runs with `ThreadPoolExecutor`. The `llm_config.json` file is the single source of truth for all LLM calls in the pipeline.
+Use only the authorized service selected in the local environment.
 
 ### K. Do not pass `response_format` unless confirmed
 
@@ -1160,7 +1121,6 @@ The root folder is created in the Pre-step and named after the dataset (e.g. `li
 ├── type2_off_topic.json     # Step 6 off-topic Type 2 backup
 ├── vqa_dataset.json         # Step 7 final output (topic-relevant only)
 ├── assets/
-│   ├── llm_config.json       # LLM backend settings (LLM Config step)
 │   ├── schema.json           # confirmed after Step 2 (TOPIC-scoped)
 │   ├── answer_pool.json      # built in Step 4
 │   ├── templates.py          # confirmed after Step 3 (written with Write tool)
