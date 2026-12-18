@@ -12,7 +12,14 @@ The full pipeline specification lives in [`medical-image-vqa.md`](./medical-imag
 
 ## Reference implementation
 
-The [implementation guide](implementation/README.md) includes the Python generation pipelines, screening prompts, image and blind evaluation protocols, controls, scoring and statistical analyses. Start with the [offline synthetic test](implementation/smoke.py). The study images, reports, generated test questions and model responses remain private. The original skill below can be used independently.
+Start with the [offline demo](implementation/README.md#offline-quick-start). The [workflow guide](implementation/README.md#workflow) connects the generation skill to each evaluation step.
+
+| Task | Code and prompts |
+|---|---|
+| Generate questions from reports | [Pipelines](implementation/vqa_generation/pipelines) and [liver examples](implementation/datasets/README.md) |
+| Check question quality | [Screening prompts](implementation/prompts/screening) and [review sampling](implementation/benchmark/review) |
+| Compare image and blind responses | [Evaluation](implementation/benchmark/evaluation) |
+| Test shortcuts, abstention and reproducibility | [Controls](implementation/benchmark/controls) and [analysis](implementation/benchmark/analysis) |
 
 ## What it does
 

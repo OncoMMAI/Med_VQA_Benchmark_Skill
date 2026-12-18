@@ -20,7 +20,10 @@ import time
 from pathlib import Path
 from typing import Any, Dict
 
-import benchmark_vqa as bv
+if __package__:
+    from . import benchmark_vqa as bv
+else:
+    import benchmark_vqa as bv
 
 
 def _is_valid_question(case_data: Dict[str, Any], q: Dict[str, Any],

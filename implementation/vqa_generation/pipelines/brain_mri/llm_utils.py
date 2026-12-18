@@ -61,7 +61,7 @@ def call_llm(prompt: str, temperature: float = 0.7, timeout: int = 180) -> str:
         headers["Authorization"] = f"Bearer {key}"
 
     # Env overrides let a run target a different OpenAI-compatible server /
-    # served-model-name (e.g. local vLLM qwen3.6-27b) without editing the
+    # served-model-name without editing the
     # committed llm_config.json.
     api_url = os.environ.get("VQA_OPENAI_URL", cfg["api_url"])
     model_name = os.environ.get("VQA_OPENAI_MODEL", cfg["model_name"])

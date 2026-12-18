@@ -1,60 +1,57 @@
-# Oncology montage VQA reference implementation
+# Medical image VQA workflow
 
-This directory accompanies the generation skill. Use the synthetic example to check the installation before adapting the cohort-specific scripts. It runs without patient records, service credentials, model downloads or network requests. The model and image inputs in this example are stubs.
+Use the [generation skill](../medical-image-vqa.md) to construct structured and narrative-derived questions from paired images and reports. The evaluation code compares answers to the same questions with images and without images. Reports provide reference information and are withheld from the answering model.
 
-## Quick start
+## Offline quick start
 
-From this directory in an isolated Python 3.11 environment, run
+Run from `implementation/` with Python 3.11 in an isolated environment. These checks use synthetic inputs and require no model service.
 
 ```sh
 python -m pip install -r requirements.txt
-python -B smoke.py
 python -B demo_generation.py
-python -B -m pytest -q -p no:cacheprovider benchmark/scripts/test_round2_controls.py test_balancing.py test_revision.py test_paths.py
+python -B smoke.py
+python -B -m pytest -q -p no:cacheprovider
 sha256sum -c SHA256SUMS
 ```
 
-See [local configuration](#local-configuration) before running the scripts on your own data.
+The demo walks through ten generation stages with simulated responses. The smoke test checks question construction, prompt consistency, image grids, scoring and paired comparisons.
 
-The example builds two structured questions, validates a mocked narrative response, constructs grids from numeric arrays, tests the five screening prompts and checks the scoring routines.
+## Workflow
 
-## Adapting the workflow
+| Step | Entry points | Inputs and outputs |
+|---|---|---|
+| 1. Generate | [Generation pipelines](vqa_generation/pipelines) and [liver examples](datasets/README.md) | Supply local image–report pairs. Review the schema and templates before generating questions. |
+| 2. Review | [Sampling](benchmark/review/sampling.py) and [reader agreement](benchmark/analysis/reader_agreement.py) | Select cases and compare paired ratings. The reader database and web service remain private. |
+| 3. Screen | [Screening](benchmark/screening), [quality instructions](prompts/quality) and [cohort prompts](prompts/screening) | Check the question, choices, reference and supplied series metadata for each item. Save keyed decisions. |
+| 4. Evaluate | [Image](benchmark/benchmark_vqa.py), [blind](benchmark/benchmark_vqa_blind.py) and [paired evaluation](benchmark/evaluation) | Keep the question, reference and choice order fixed. The blind request omits images. |
+| 5. Run controls | [Panel construction](benchmark/controls/prepare_panels.py), [response protocols](benchmark/controls/evaluate_controls.py) and [image controls](benchmark/controls/image_controls.py) | Match panel IDs across conditions. Compare replacement images, tile order, text inputs and abstention. |
+| 6. Analyze | [Statistical analysis](benchmark/analysis) | Join by item key, check coverage and calculate paired differences and uncertainty. |
 
-1. Keep reports, images, identifiers, model responses and temporary files in institutionally approved storage outside version control. Review local governance and configure a permitted model service before using actual studies. The historical runners include both local and hosted provider adapters. The offline test calls neither.
-2. Start with the skill and the numbered brain MRI example. The default in the supplied llm_config.json is a loopback placeholder. Configure an authorized local endpoint and model, a separate absolute VQA_OUTPUT_DIR, and an input adapter for local report structure. The numbered scripts document the stages used in the study. The lung and combined scripts expect their own source formats. Replace site paths and unused provider settings before executing them.
-3. Review the proposed schema and templates for visibility and ambiguity before generating questions. Build an answer pool only from local data. Keep locally generated schemas, templates, answer pools and all case-linked files private. The synthetic demo bypasses clinical approval and uses a fixed mock schema.
-4. Use the image preparation functions for the intended modality. The liver CT preparation script additionally requires a local TotalSegmentator installation. The liver MRI loader expects previously rendered slices. For screening, send one question per request with the reference and available series. Exclude risk scores 3–4 and items lacking the required images.
-5. Use the standard and blind runners with matched question IDs. A blind request carries no image. The control protocols vary image identity, tile order, available text and abstention. Invalid outputs count as incorrect in the primary analysis.
-6. Supply local manifests and paired predictions. Adapt the control panel sizes and cohort registry to your inputs.
+The examples require locally prepared manifests and matching cohort labels. The control panel scripts assume five cohorts and 100 anchors per cohort. Adapt those assumptions together when using another design. No clinical images, reports, prediction files or credentials are bundled.
 
-The review helpers in `paper/radiologist_review` cover sampling, matching and screening. The private web application and its database are excluded.
+## Running modules
 
-## Analysis map
+Run packaged commands from this directory. For example, inspect the control options without starting inference.
 
-| Analysis | Entry points in benchmark/scripts |
-|---|---|
-| Eligibility, screening and reader sample | revision_filter_risk_full.py, round2_data.py |
-| Main estimates, paired tests, shortcuts, cohort comparisons | round2_stats.py, analyze_type1_empirical_prior.py, compare_brain_cohorts.py |
-| Control arms, replacement and permutation | run_revision_control_panels.py, round2_controls.py, round2_panels.py |
-| Within-question pairs, balanced accuracy and length | round2_repeated.py, round2_extensions.py, round2_new_tables.py |
-| Numerical comparison with the study documents | round2_check.py, round2_verify.py |
+```sh
+python -m benchmark.controls.evaluate_controls --help
+python -m benchmark.evaluation.provider_evaluation --help
+```
 
-The analysis inputs include a table of eligible questions (cohort, patient key, item key, answer position, grouped template and eligibility), a long prediction table (item key, model, arm, validity and correctness) and paired control scores. No clinical data, patient-linked outputs, reader database, original manuscripts or service credentials are distributed. Reference scripts preserve historical cohort assumptions. A local synthetic test checks selected components and cannot reproduce the study estimates.
+For the primary comparison use the two preparation commands below, inspect the prepared item IDs, then run the same commands without `--prepare-only --limit-cases 2` on authorized inputs. Live runs can incur charges. The CT grid builder additionally uses TotalSegmentator.
 
-## Interpreting the generation and repeat examples
+### Analysis guide
 
-The ten-stage demo starts with one invented record. It simulates model replies and approval of a toy field and question template. It runs the numbered Python stages in temporary storage and checks that shuffling preserves the correct option content. Real schemas and templates require human review. In the brain implementation, the final item check sees the question, choices and designated answer only. It does not independently verify the report or assess image pixels. Audit its decisions before reuse, including its historical fallback when parsing fails.
+- [Assemble items](benchmark/analysis/assemble_items.py) joins eligible questions, local reader ratings and model predictions. [Paired statistics](benchmark/analysis/paired_statistics.py) uses those tables.
+- [Answer priors](benchmark/analysis/answer_priors.py), [repeated questions](benchmark/analysis/repeated_questions.py) and [answer balance](benchmark/analysis/answer_balance.py) examine shortcuts and variation within templates.
+- [Repeat evaluation](benchmark/controls/evaluate_reproducibility.py) and [repeat analysis](benchmark/analysis/reproducibility.py) separate repeat variability from tile permutation. The example targets the GPT-5.2 alias.
+- [Control figures](benchmark/analysis/control_figures.py) and [supplementary tables](benchmark/analysis/supplementary_tables.py) use the analysis outputs.
 
-The original-order repeat uses round2_retest.py and round2_retest_stats.py with a frozen panel and locally configured service. The repetition measures changes in correctness on the same anchors. The control scripts require private inputs and institutional approval for model calls. The demo and regression tests do not invoke these services.
+### Operations and validation
 
-## Construction
-Start with vqa_generation/skill/SKILL.md. Cohort implementations supply schema, template, extraction, question-writing and report-check instructions. The brain and combined pipeline prompts are in their prompts and templates directories. See the [liver CT and MRI examples](datasets/README.md). Runtime assets including answer pools must be generated locally. The five complete screening instructions are in prompts/screening. The per-question request builder is revision_filter_full.py and the risk scoring entry point is revision_filter_risk_full.py. No original reports, patient examples, generated items or completions are included.
+[Operations](benchmark/operations) contains input audits, checkpoint handling and alignment of existing predictions. Preserve the source and reuse flags when combining results. Never merge unmatched options or substitute a different model under the same alias. The panel evaluator checks manifest hashes and uses stable request IDs. Failed requests stay separate from scored responses.
 
-## Evaluation
-See benchmark/config for system prompt settings. The image and blind entry points are benchmark_vqa.py and benchmark_vqa_blind.py. build_system_message, build_user_prompt and parse_llm_output define the main protocol. Completion runners are run_type1_full_local.py and run_type1_full_online.py. The latter also handles Type 2. For direct, options-only, prose, abstention and stem-only protocols start with run_revision_control_panels.py, request_messages, call and score and follow imports into the control and refusal modules. settings.json lists short model aliases. Prepare panels with prepare_revision_control_panels.py. Create artifacts/round2 before running round2_controls.py prepare, then pass a model label and concurrency to round2_controls.py. The two cloud models require explicit institutional authorization.
-
-## Analysis
-Scripts under benchmark/scripts expect the restricted local dataset registry, manifests, panel definitions and prediction files. Reconstruct the principal estimates with analyze_revision_screening.py, analyze_type1_empirical_prior.py and compare_brain_cohorts.py. round2_data.py links item records, followed by round2_stats.py and round2_panels.py. round2_check.py checks the tables against a local working manuscript and estimates reader agreement. The scripts document the analysis, not a public replication dataset. The rating database, original Word documents and institutional paths are excluded.
+[Document validation](benchmark/validation) is optional. It checks local Word tables and tracked edits against computed values. Set `VQA_DOCUMENT_DIR` to the source folder, put edited files in a sibling folder named `edited` and set `VQA_EDIT_AUTHOR` locally. Adapt document selectors to your own tables.
 
 ## Local configuration
 

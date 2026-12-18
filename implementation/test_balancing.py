@@ -1,13 +1,10 @@
 """Numerical checks on wholly synthetic groups, including repeat examinations."""
 
-import sys
-from pathlib import Path
 import pandas as pd
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parent / "benchmark/scripts"))
-from round2_extensions import balanced, names
-from round2_repeated import partners
+from benchmark.analysis.answer_balance import balanced, names
+from benchmark.analysis.repeated_questions import partners
 
 
 def test_balanced_three_classes_and_unequal_group_sizes():

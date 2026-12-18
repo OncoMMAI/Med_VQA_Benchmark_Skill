@@ -10,12 +10,12 @@ import pandas as pd
 
 base = Path(__file__).resolve().parent
 brain = base / "vqa_generation/pipelines/brain_mri"
-sys.path[:0] = [str(base / "benchmark/scripts"), str(base / "benchmark"), str(brain)]
+sys.path[:0] = [str(brain)]
 from vqa_generation.skill.type1_mcq import generate_type1_mcqs
-from benchmark_vqa import _slices_to_grids, build_user_prompt, parse_llm_output
-from round2_extensions import balanced, names
-from round2_repeated import partners
-from revision_filter_risk_pilot import risk_prompt
+from benchmark.benchmark_vqa import _slices_to_grids, build_user_prompt, parse_llm_output
+from benchmark.analysis.answer_balance import balanced, names
+from benchmark.analysis.repeated_questions import partners
+from benchmark.screening.assess_risk import risk_prompt
 import s8_type2_mcq
 
 
