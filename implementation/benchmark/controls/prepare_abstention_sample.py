@@ -1,4 +1,5 @@
 """Freeze one specific benchmark question per additional patient for text-only replay."""
+from benchmark import DEFAULT_SEED
 from pathlib import Path
 
 import hashlib
@@ -10,7 +11,7 @@ from collections import Counter, defaultdict
 from benchmark.controls import evaluate_abstention as base
 
 OUTPUT = Path(os.getenv("VQA_ARTIFACTS_DIR", base.experiment.ROOT / "artifacts")) / "abstention_larger"
-SEED = 20261124  # Stable sampling seed for the panel.
+SEED = DEFAULT_SEED
 
 
 def main():

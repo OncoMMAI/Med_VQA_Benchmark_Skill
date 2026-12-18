@@ -1,5 +1,6 @@
 """Local, independent radiologist review of benchmark image answerability."""
 
+from benchmark import DEFAULT_SEED
 import argparse
 import csv
 import hmac
@@ -36,7 +37,7 @@ COHORTS = {
 TYPES = {"general": "RADS-style", "specific": "Report-derived"}
 MAIN_MODELS = ("claude", "gpt52", "gemma27", "gemma4", "qwen3")
 COMPARISON_MODELS = ("claude", "gpt52", "gemma27")
-SEED = 42
+SEED = DEFAULT_SEED
 # Audit items per cohort and question type; each cohort shows one item per patient.
 PER_TYPE = 25
 REFERENCE_CHECKS = {"correct", "incorrect", "cannot_verify"}

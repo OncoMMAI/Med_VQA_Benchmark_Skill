@@ -30,6 +30,7 @@ def generate_type1_mcqs(
     Returns:
         list of MCQ dicts matching output_schema.json
     """
+    rng = random.Random(42)
     questions = []
     qid = 0
 
@@ -61,9 +62,9 @@ def generate_type1_mcqs(
                 if k < 1:
                     # Not enough distractors available — skip
                     continue
-                distractors = random.sample(pool, k)
+                distractors = rng.sample(pool, k)
                 options_raw = [correct] + distractors
-                random.shuffle(options_raw)
+                rng.shuffle(options_raw)
 
             labels = ["A", "B", "C", "D"][: len(options_raw)]
             options = [f"{label}. {value}" for label, value in zip(labels, options_raw)]

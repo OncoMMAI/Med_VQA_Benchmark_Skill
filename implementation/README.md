@@ -53,6 +53,12 @@ For the primary comparison use the two preparation commands below, inspect the p
 
 [Document validation](benchmark/validation) is optional. It checks local Word tables and tracked edits against computed values. Set `VQA_DOCUMENT_DIR` to the source folder, put edited files in a sibling folder named `edited` and set `VQA_EDIT_AUTHOR` locally. Adapt document selectors to your own tables.
 
+## Randomness
+
+The default seed for sampling, option order, image controls and statistical resampling is **42**. Independent cohorts use separate draws from the same root seed. Tile permutations also depend on the item ID so that worker scheduling does not change them. These settings do not control remote model decoding.
+
+The default applies to new runs. Choose a fresh `VQA_ARTIFACTS_DIR` when switching seeds. Keep the original code, manifests and predictions together to reproduce an earlier analysis. Changing a seed can change selected items, permutations and confidence intervals.
+
 ## Local configuration
 
 Run from `implementation/` using a POSIX shell. Copy the example once and edit the local copy. Source it from this directory in each new shell. Existing environment variables take precedence over the example defaults.

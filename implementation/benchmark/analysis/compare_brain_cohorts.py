@@ -1,4 +1,5 @@
 """Estimate screened public-minus-in-house accuracy and paired image-effect contrasts."""
+from benchmark import DEFAULT_SEED
 import csv
 from collections import defaultdict
 
@@ -47,7 +48,7 @@ def main():
                                          public_items=totals[0], private_items=totals[1],
                                          standardized_public=rates[0], standardized_private=rates[1],
                                          difference=rates[0]-rates[1]))
-            rng = np.random.default_rng(42)
+            rng = np.random.default_rng(DEFAULT_SEED)
             point, samples, sizes = [], [], []
             for cohort in COHORTS:
                 groups = {}

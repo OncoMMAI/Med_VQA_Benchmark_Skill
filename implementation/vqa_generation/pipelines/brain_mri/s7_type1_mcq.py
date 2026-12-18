@@ -17,6 +17,7 @@ TOPIC_EXCLUDE_KEYWORDS = ["mastoid", "sinus", "orbital", "demographics", "histor
 
 
 def generate_type1_mcqs(structured_reports, answer_pool, schema):
+    rng = random.Random(42)
     questions = []
     qid = 0
 
@@ -52,9 +53,9 @@ def generate_type1_mcqs(structured_reports, answer_pool, schema):
                     k = min(3, len(pool))
                     if k < 1:
                         continue
-                distractors = random.sample(pool, k)
+                distractors = rng.sample(pool, k)
                 options_raw = [correct] + distractors
-                random.shuffle(options_raw)
+                rng.shuffle(options_raw)
 
             labels = ["A", "B", "C", "D"]
             options = [f"{labels[i]}. {v}" for i, v in enumerate(options_raw)]

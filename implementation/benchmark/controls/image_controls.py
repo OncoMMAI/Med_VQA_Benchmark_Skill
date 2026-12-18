@@ -1,5 +1,6 @@
 """Frozen matched replacements and tile permutations, one item per request."""
 
+from benchmark import DEFAULT_SEED
 import fcntl
 import csv, json, os, random, sys, time, threading
 from collections import defaultdict, Counter
@@ -12,7 +13,7 @@ from benchmark.controls.prepare_panels import linked_sequence
 e = o.exp
 root = Path(os.getenv("VQA_ARTIFACTS_DIR", e.ROOT / "artifacts"))
 out = root / "analysis"
-seed = 20261214
+seed = DEFAULT_SEED
 state = threading.local()
 resize = o.benchmark._resize_if_needed
 
@@ -32,8 +33,24 @@ def shuffled(images, cap):
     return resize(images, cap)
 
 
+def check_seed():
+    """Do not mix permutations from different seeds in a shared output folder."""
+    out.mkdir(parents=True, exist_ok=True)
+    marker = out / "image_controls.seed"
+    with (out / ".image_controls.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if marker.exists():
+            if marker.read_text().strip() != str(seed):
+                raise ValueError("Image-control seed differs. Use a separate artifact directory.")
+        elif any((out / f"{model}.csv").exists() for model in r.MODELS):
+            raise ValueError("Unversioned image controls found. Use a separate artifact directory.")
+        else:
+            marker.write_text(f"{seed}\n")
+
+
 def prepare():
     out.mkdir(parents=True, exist_ok=True)
+    check_seed()
     rng = random.Random(seed)
     keep = {
         a["item_key"]
@@ -81,7 +98,8 @@ def prepare():
         pairs.extend(sample)
     f = out / "pairs.json"
     if f.exists():
-        assert json.load(open(f)) == pairs
+        if json.loads(f.read_text()) != pairs:
+            raise ValueError("Frozen pairs differ. Use a separate artifact directory.")
     else:
         f.write_text(json.dumps(pairs, indent=2))
 
@@ -122,8 +140,7 @@ def run(m, workers):
     print(Counter(a for a, _, _ in jobs), flush=True)
     if not workers:
         return
-    if m == "gpt52":
-        os.environ["AZURE_API_KEY"] = os.environ["AZURE_API_KEY"]
+    check_seed()
     o.benchmark._resize_if_needed = shuffled
     r.IMAGE_PREPARATION = threading.Semaphore(2)
     loader = o.benchmark.load_images
@@ -138,7 +155,7 @@ def run(m, workers):
     o.benchmark.load_images = bounded
     name, backend, port = r.MODELS[m]
     path = out / f"{m}.csv"
-    if os.getenv("ROUND2_SECOND"):
+    if os.getenv("VQA_SECOND_WORKER"):
         port = 18005
         jobs.reverse()
     done = {a["id"] for a in csv.DictReader(open(path))} if path.exists() else set()
@@ -166,7 +183,7 @@ def run(m, workers):
                     correct,
                     int(bool(selected) and selected[0] == b["replacement"]),
                 ], None
-            state.rng = random.Random(str(seed) + i)
+            state.rng = random.Random(f"{seed}:{i}")
             raw = r.call(client, m, payload, "sighted_direct", "answer")
             result = r.score(m, payload, "sighted_direct", raw)
             return [arm, i, result["decision"], result["correct"], ""], None
@@ -188,8 +205,8 @@ def run(m, workers):
             writer.writerow(["arm", "id", "status", "correct", "replacement_correct"])
             f.flush()
         if m == "qwen3":
-            if os.getenv("ROUND2_BOOST"):
-                random.Random(seed + 7).shuffle(jobs)
+            if os.getenv("VQA_SHUFFLE_QUEUE"):
+                random.Random(seed).shuffle(jobs)
             elif port == 18005:
                 workers = 128
             else:

@@ -1,5 +1,6 @@
 """Exploratory within-prompt and negative-control analyses on retained items."""
 
+from benchmark import DEFAULT_SEED
 import json
 import numpy as np
 import pandas as pd
@@ -69,7 +70,7 @@ def scores(g):
     return g[cols].to_numpy(float).reshape(len(g), 2, 5)
 
 
-def balanced(g, draws=0, seed=42, equal=False):
+def balanced(g, draws=0, seed=DEFAULT_SEED, equal=False):
     """Average recalls within prompts, fixing their empirical frequencies.
     Use positive patient multipliers so rare reference classes never vanish.
     """
@@ -106,7 +107,7 @@ def interval(s):
     return np.percentile(s, [2.5, 97.5]) * 100
 
 
-def summarize(g, tag, rows, bal=False, draws=0, seed=42, equal=False):
+def summarize(g, tag, rows, bal=False, draws=0, seed=DEFAULT_SEED, equal=False):
     if not len(g):
         return
     if bal:
@@ -185,9 +186,10 @@ def type1():
         # Match stems and ordered options only. Sequence requirements differ by cohort.
         b["template"] = b.common
         diffs = []
-        for j, (d, v) in enumerate(b.groupby("cohort")):
+        rng = np.random.default_rng(DEFAULT_SEED)
+        for d, v in b.groupby("cohort"):
             diffs.append(
-                summarize(v, f"brain_{n}_{d}", rows, True, 10000, 42 + j, True)
+                summarize(v, f"brain_{n}_{d}", rows, True, 10000, rng, True)
             )
         for k, m in enumerate(names):
             lo, hi = interval((diffs[0] - diffs[1])[:, k])

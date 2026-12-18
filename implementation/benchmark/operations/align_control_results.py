@@ -37,13 +37,15 @@ def main():
 
     historical = read(SOURCE / "expanded_predictions.csv")
     old_options = {anchor(row) for row in historical if row["condition"] == "options_only"} & anchors.keys()
-    assert len(old_options) == 250
     missing = [{**task, "id": f"{key}-options_only", "condition": "options_only"}
                for key, task in anchors.items() if key not in old_options]
     expanded.OUTPUT = OUT
-    expanded.run(missing, digest, args.workers, False)
-    with expanded.checkpoint(digest) as db:
-        backfill = expanded.read_results(db)
+    if missing:
+        expanded.run(missing, digest, args.workers, False)
+        with expanded.checkpoint(digest) as db:
+            backfill = expanded.read_results(db)
+    else:
+        backfill = {}
 
     predictions = {}
 

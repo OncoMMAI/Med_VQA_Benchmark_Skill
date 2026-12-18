@@ -30,3 +30,21 @@ def test_exclude_same_patient_and_same_answer():
     )
     assert partners(x, 1).tolist() == [1, 1, 2, 2, 0]
     assert partners(x, pd.Series([1, 0, 1, 0, 1])).tolist() == [0, 1, 0, 2, 0]
+
+
+def test_bootstrap_seed_and_independent_cohort_draws():
+    from benchmark import DEFAULT_SEED
+    from benchmark.analysis.paired_statistics import boot
+    from benchmark.controls import prepare_abstention_sample, prepare_matched_cases
+    from benchmark.review import sampling
+
+    assert DEFAULT_SEED == prepare_abstention_sample.SEED == prepare_matched_cases.SEED == sampling.SEED == 42
+    data = pd.DataFrame({
+        "cohort": ["liver_ct", "liver_ct", "lung_ct", "lung_ct"],
+        "patient": ["a", "b", "c", "d"],
+        "value": [0, 1, 1, 0],
+    })
+    draws = boot(data, ["value"], n=100)
+    np.testing.assert_array_equal(draws, boot(data, ["value"], n=100))
+    # Restarting the same stream in both cohorts would give a constant 0.5.
+    assert draws.std() > 0

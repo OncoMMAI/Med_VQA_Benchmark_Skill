@@ -72,12 +72,13 @@ Before doing anything, sample and inspect:
 
 ```python
 import os, random, json
+rng = random.Random(42)
 
 report_dir = "<path_to_reports>"
 files = os.listdir(report_dir)
 print(f"Total reports: {len(files)}")
 
-sample = random.sample(files, min(30, len(files)))
+sample = rng.sample(sorted(files), min(30, len(files)))
 for f in sample[:5]:
     print(open(os.path.join(report_dir, f)).read()[:500])
     print("---")
@@ -364,6 +365,7 @@ Reference implementation (`templates/type1_mcq.py`):
 
 ```python
 import json, random
+rng = random.Random(42)
 from assets.templates import QUESTION_TEMPLATES
 
 def generate_type1_mcqs(structured_reports, answer_pool, schema):
@@ -392,9 +394,9 @@ def generate_type1_mcqs(structured_reports, answer_pool, schema):
                 k = min(3, len(pool))
                 if k < 1:
                     continue
-                distractors = random.sample(pool, k)
+                distractors = rng.sample(pool, k)
                 options_raw = [correct] + distractors
-                random.shuffle(options_raw)
+                rng.shuffle(options_raw)
 
             labels = ["A", "B", "C", "D"]
             options = [f"{labels[i]}. {v}" for i, v in enumerate(options_raw)]

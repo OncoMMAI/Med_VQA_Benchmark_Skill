@@ -1,4 +1,5 @@
 """Recompute main and panel tables, without reading any manuscript numbers."""
+from benchmark import DEFAULT_SEED
 import os
 
 import json
@@ -45,8 +46,8 @@ def boot(g, cols, n=10000):
     a = g.groupby(["cohort", "patient"], sort=False)[cols].sum()
     a["count_n"] = g.groupby(["cohort", "patient"], sort=False).size()
     total = np.zeros((n, len(cols) + 1))
-    for d, z in a.groupby(level=0):
-        rng = np.random.default_rng(42 + list(cohorts).index(d))
+    rng = np.random.default_rng(DEFAULT_SEED)
+    for _, z in a.groupby(level=0):
         v = z.to_numpy(float)
         for start in range(0, n, 250):
             idx = rng.integers(len(v), size=(min(n - start, 250), len(v)))

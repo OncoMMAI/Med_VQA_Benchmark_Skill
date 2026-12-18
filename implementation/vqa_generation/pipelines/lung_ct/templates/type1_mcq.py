@@ -7,6 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from assets.templates import QUESTION_TEMPLATES
 
 def generate_type1_mcqs(structured_reports, answer_pool, schema):
+    rng = random.Random(42)
     questions = []
     qid = 0
 
@@ -42,15 +43,15 @@ def generate_type1_mcqs(structured_reports, answer_pool, schema):
                 if len(pool) < 3:
                     # Fill from schema if pool is too small
                     schema_vals = [v for v in vals if v != correct_str]
-                    pool = list(set(pool + schema_vals))
+                    pool = sorted(set(pool + schema_vals))
                 
                 if len(pool) < 3:
                     # Still not enough? Skip this question
                     continue
                     
-                distractors = random.sample(pool, 3)
+                distractors = rng.sample(pool, 3)
                 options_raw = [correct_str] + distractors
-                random.shuffle(options_raw)
+                rng.shuffle(options_raw)
 
             labels = ["A", "B", "C", "D"]
             num_opts = len(options_raw)

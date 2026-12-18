@@ -1,4 +1,5 @@
 """Freeze and verify the expanded control design without model calls."""
+from benchmark import DEFAULT_SEED
 from pathlib import Path
 
 import argparse
@@ -17,7 +18,7 @@ review = paired.review
 benchmark = paired.benchmark
 OUTPUT = Path(os.getenv("VQA_ARTIFACTS_DIR", paired.ROOT / "artifacts")) / "expanded"
 N = 100
-SEED = 42
+SEED = DEFAULT_SEED
 
 
 @lru_cache(maxsize=None)

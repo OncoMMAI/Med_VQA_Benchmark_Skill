@@ -70,7 +70,7 @@ def assign_modality(q):
     return "T2-FLAIR" if flair > t1ce else "T1ce"
 
 
-def shuffle_question(q):
+def shuffle_question(q, rng=None):
     options = q.get("options", [])
     n = len(options)
     if n < 2:
@@ -84,7 +84,7 @@ def shuffle_question(q):
         correct_text = raw[current_idx]
     except (ValueError, IndexError):
         return q
-    random.shuffle(raw)
+    (rng or random.Random(42)).shuffle(raw)
     q["options"] = [f"{LABELS[i]}. {text}" for i, text in enumerate(raw)]
     try:
         q["answer"] = LABELS[raw.index(correct_text)]
@@ -139,7 +139,8 @@ def main():
             t2_idx += 1
 
     # Shuffle answer positions
-    passed = [shuffle_question(q) for q in passed]
+    rng = random.Random(42)
+    passed = [shuffle_question(q, rng) for q in passed]
 
     # Clean to final fields
     clean = [{k: q.get(k) for k in FINAL_FIELDS} for q in passed]

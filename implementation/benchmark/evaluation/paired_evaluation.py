@@ -1,5 +1,6 @@
 """Prepare and run the local-only paired comparisons."""
 
+from benchmark import DEFAULT_SEED
 import argparse
 import csv
 import hashlib
@@ -134,7 +135,7 @@ def csv_write(path, rows):
 
 def prepare():
     panel = review.read_json(review.STATE / "panel.json")["items"]
-    rng = random.Random(42)
+    rng = random.Random(DEFAULT_SEED)
     historical = []
     summaries = []
     baselines = []
@@ -375,7 +376,7 @@ def csv_read(name):
         return list(csv.DictReader(handle))
 
 
-def cluster_samples(observations, n=2000, seed=42):
+def cluster_samples(observations, n=2000, seed=DEFAULT_SEED):
     clusters = defaultdict(lambda: [0, 0])
     for cluster, value in observations:
         clusters[cluster][0] += value
@@ -390,8 +391,8 @@ def cluster_samples(observations, n=2000, seed=42):
     return samples, float(sums.sum() / counts.sum()), len(clusters)
 
 
-def cluster_stats(observations):
-    samples, estimate, clusters = cluster_samples(observations)
+def cluster_stats(observations, seed=DEFAULT_SEED):
+    samples, estimate, clusters = cluster_samples(observations, seed=seed)
     low, high = np.percentile(samples, (2.5, 97.5))
     return {"n": len(observations), "clusters": clusters, "estimate": estimate,
             "ci_low": float(low), "ci_high": float(high)}
@@ -468,13 +469,16 @@ def summarize():
         values = list(items.values())
         nv = Counter((sighted, blind) for _, sighted, blind in values)
         differences = [(cluster, sighted - blind) for cluster, sighted, blind in values]
-        seed = 43 if dataset == "brain_mri_new" else 42
+        # Use separate patient draws for the independent brain cohorts.
+        seed = DEFAULT_SEED
+        if dataset in ("brain_mri_new", "pdgm_new"):
+            seed = np.random.SeedSequence(DEFAULT_SEED).spawn(2)[int(dataset == "brain_mri_new")]
         samples, estimate, clusters = cluster_samples(differences, n=10000, seed=seed)
         ci90 = np.percentile(samples, (5, 95))
         transitions.append({
             "dataset": dataset, "type": kind, "model": model, "both_correct": nv[1, 1],
             "both_wrong": nv[0, 0], "image_corrected": nv[1, 0], "image_harmed": nv[0, 1],
-            **cluster_stats(differences), "ci90_low": float(ci90[0]), "ci90_high": float(ci90[1]),
+            **cluster_stats(differences, seed=seed), "ci90_low": float(ci90[0]), "ci90_high": float(ci90[1]),
             "effect_p": min(1.0, 2 * min(tail_probability(samples, 0, True),
                                         tail_probability(samples, 0, False))),
             **{f"tost_{margin:g}_p": max(tail_probability(samples, -margin, True),

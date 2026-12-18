@@ -102,10 +102,11 @@ Read 3–5 reports at random — just open them and skim the text. Do **not** ca
 
 ```python
 import os, random
+rng = random.Random(42)
 
 report_dir = "<path_to_reports>"
 files = [f for f in os.listdir(report_dir) if os.path.isfile(os.path.join(report_dir, f))]
-sample = random.sample(files, min(5, len(files)))
+sample = rng.sample(sorted(files), min(5, len(files)))
 
 for f in sample:
     print(f"=== {f} ===")
@@ -269,12 +270,13 @@ Before doing anything, sample and inspect:
 
 ```python
 import os, random, json
+rng = random.Random(42)
 
 report_dir = "<path_to_reports>"
 files = os.listdir(report_dir)
 print(f"Total reports: {len(files)}")
 
-sample = random.sample(files, min(30, len(files)))
+sample = rng.sample(sorted(files), min(30, len(files)))
 for f in sample[:5]:
     print(open(os.path.join(report_dir, f)).read()[:500])
     print("---")
@@ -592,6 +594,7 @@ Reference implementation (`ROOT/templates/type1_mcq.py`):
 
 ```python
 import json, random, sys, os
+rng = random.Random(42)
 # Allow importing from ROOT/assets/
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from assets.templates import QUESTION_TEMPLATES
@@ -622,9 +625,9 @@ def generate_type1_mcqs(structured_reports, answer_pool, schema):
                 k = min(3, len(pool))
                 if k < 1:
                     continue
-                distractors = random.sample(pool, k)
+                distractors = rng.sample(pool, k)
                 options_raw = [correct] + distractors
-                random.shuffle(options_raw)
+                rng.shuffle(options_raw)
 
             labels = ["A", "B", "C", "D"]
             options = [f"{labels[i]}. {v}" for i, v in enumerate(options_raw)]
@@ -980,6 +983,7 @@ Write the script to `ROOT/shuffle_answers.py` using the Write tool:
 ```python
 import json
 import random
+rng = random.Random(42)
 import os
 from collections import Counter
 
@@ -1008,7 +1012,7 @@ def shuffle_question(q):
     correct_text = raw[current_idx]
 
     # Shuffle raw texts
-    random.shuffle(raw)
+    rng.shuffle(raw)
 
     # Rebuild options with new labels
     q["options"] = [f"{LABELS[i]}. {text}" for i, text in enumerate(raw)]

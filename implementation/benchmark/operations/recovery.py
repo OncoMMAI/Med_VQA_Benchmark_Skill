@@ -25,8 +25,8 @@ def select_pending(plan, db, model, backend, include_images, allow_api_images,
         "SELECT id FROM failures WHERE phase='answer' AND status=403"
     )}
     if retry_authorized:
-        if backend != "openai" or not (include_images and allow_api_images):
-            raise SystemExit("Retrying denied requests requires an authorized Azure image run.")
+        if backend not in {"openai", "claude"} or not (include_images and allow_api_images):
+            raise SystemExit("Retrying denied requests requires an authorized image API run.")
         if single_request:
             previous_firewall = {k for k, in db.execute(
                 "SELECT id FROM failures WHERE model=? AND phase='answer' AND status=403 AND category='firewall'",
@@ -40,7 +40,7 @@ def select_pending(plan, db, model, backend, include_images, allow_api_images,
                 and row[4]["item"]["dataset"] not in skip_image_datasets
             ][:1]
             if not plan:
-                raise SystemExit("No previously blocked direct image request is available for the Azure probe.")
+                raise SystemExit("No eligible denied image request was found.")
         blocked_answers.clear()
     if unattempted_only:
         blocked_answers.update(r[0] for r in db.execute(
@@ -56,7 +56,7 @@ def record_failure(db, error, key, phase, model, method, dataset, backend, jobs,
     with db:
         db.execute("INSERT OR REPLACE INTO failures VALUES (?,?,?,?,?,?,?)",
                    (key, phase, model, method, dataset, status, category))
-    if backend == "openai" and status == 403:
+    if status == 403:
         for queued in jobs:
             queued.cancel()
     if failed <= 5:
@@ -64,15 +64,15 @@ def record_failure(db, error, key, phase, model, method, dataset, backend, jobs,
     if single_request:
         request_id = getattr(error, "request_id", None)
         if isinstance(request_id, str) and len(request_id) <= 128 and request_id.replace("-", "").isalnum():
-            print(f"Azure request ID: {request_id}", flush=True)
+            print(f"Provider request ID: {request_id}", flush=True)
 
 
 def parse_options(parser):
     """Add optional resumption controls to the panel command."""
     parser.add_argument("--skip-prior-bad-requests", action="store_true")
-    parser.add_argument("--retry-authorized", action="store_true", help="Retry denied Azure image requests only after access has been restored.")
+    parser.add_argument("--retry-authorized", action="store_true", help="Retry denied image requests only after access has been restored.")
     parser.add_argument("--single-request", action="store_true", help="Retry one previously firewall-blocked direct request.")
     args = parser.parse_args()
-    if args.single_request and (args.model != "gpt52" or not args.retry_authorized or args.phase == "extract"):
-        parser.error("--single-request requires --model gpt52 --retry-authorized and the answer phase")
+    if args.single_request and (args.model not in {"gpt52", "claude"} or not args.retry_authorized or args.phase == "extract"):
+        parser.error("--single-request requires an API model, --retry-authorized and the answer phase")
     return args

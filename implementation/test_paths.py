@@ -56,3 +56,10 @@ def test_image_and_endpoint_overrides(tmp_path, monkeypatch):
     monkeypatch.setenv("AZURE_OPENAI_ENDPOINT", "synthetic")
     runner.get_client({"backend": "openai", "model_name": "test"})
     assert client.call_args.kwargs["azure_endpoint"] == "synthetic"
+
+
+def test_yaml_sampling_seed():
+    from benchmark import DEFAULT_SEED
+
+    for path in (ROOT / "benchmark/config").glob("*/*.yaml"):
+        assert runner.load_config(path)["seed"] == DEFAULT_SEED == 42

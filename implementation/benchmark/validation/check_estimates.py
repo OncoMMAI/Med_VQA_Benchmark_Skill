@@ -1,4 +1,5 @@
 """Numerical checks on analysis exports and manuscript tables, without reading any images."""
+from benchmark import DEFAULT_SEED
 import os
 from pathlib import Path
 
@@ -84,7 +85,7 @@ def check():
                         .c.agg(["sum", "size"])
                         .to_numpy()
                     )
-                    rng = np.random.default_rng(42)
+                    rng = np.random.default_rng(DEFAULT_SEED)
                     draws = []
                     for _ in range(4):
                         s = cluster[
@@ -150,7 +151,7 @@ def check():
                         )
     a = x.dropna(subset=["sA"]).sort_values(["cohort", "t", "item_key"]).copy()
     assert a.patient.nunique() == len(a) and a[["sA", "sB"]].notna().all().all()
-    rng = np.random.default_rng(42)
+    rng = np.random.default_rng(DEFAULT_SEED)
     strata = list(a.groupby(["cohort", "t"], sort=False).indices.values())
     if len({len(group) for group in strata}) == 1:
         groups = np.asarray(strata)

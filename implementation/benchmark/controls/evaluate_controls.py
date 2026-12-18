@@ -47,7 +47,8 @@ MODELS = {
     "claude": (api.MODELS["claude"].model, "claude", None),
 }
 # Part of the stable request hash used by existing checkpoints.
-PROTOCOL = "revision_500_controls_v1"
+REQUEST_NAMESPACE = "revision_500_controls_v1"
+PROTOCOL = "paired_controls_v1"
 API_LUNG_MAX_IMAGE_SIZE = 1536
 
 
@@ -65,7 +66,7 @@ def anchor(task):
 
 
 def task_key(model, method, task):
-    payload = [PROTOCOL, model, method, task["id"], task.get("donor") if task["condition"] == "wrong_image" else None]
+    payload = [REQUEST_NAMESPACE, model, method, task["id"], task.get("donor") if task["condition"] == "wrong_image" else None]
     if model == "claude" and uses_lung_image_cap(model, task):
         payload.append(API_LUNG_MAX_IMAGE_SIZE)
     return hash_bytes(json.dumps(payload).encode())

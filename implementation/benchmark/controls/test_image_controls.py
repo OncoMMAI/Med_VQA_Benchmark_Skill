@@ -5,6 +5,7 @@ import csv
 import random
 from types import SimpleNamespace
 
+import pytest
 import numpy as np
 from PIL import Image
 
@@ -17,7 +18,7 @@ def test_tile_integrity_and_seed():
     )
     results = []
     for _ in range(2):
-        c.state.rng = random.Random(str(c.seed) + "synthetic")
+        c.state.rng = random.Random(f"{c.seed}:synthetic")
         image = Image.fromarray(tiles)
         image.phase_label = "test"
         result = c.shuffled([image], None)[0]
@@ -33,7 +34,7 @@ def test_tile_integrity_and_seed():
 
 
 def test_dynamic_dispatch_and_resume(tmp_path, monkeypatch):
-    monkeypatch.setenv("ROUND2_SECOND", "1")
+    monkeypatch.setenv("VQA_SECOND_WORKER", "1")
     monkeypatch.setattr(c, "out", tmp_path)
     monkeypatch.setattr(
         c, "tasks", lambda model: [("C3", str(i), {}) for i in range(15)]
@@ -60,3 +61,18 @@ def test_dynamic_dispatch_and_resume(tmp_path, monkeypatch):
     with (tmp_path / "qwen3.csv").open() as f:
         data = list(csv.DictReader(f))
     assert len(data) == len(calls) == len(set(a["id"] for a in data)) == 15
+
+
+def test_seed_guard(tmp_path, monkeypatch):
+    monkeypatch.setattr(c, "out", tmp_path)
+    assert c.seed == 42
+    path = tmp_path / "qwen3.csv"
+    path.touch()
+    with pytest.raises(ValueError, match="Unversioned"):
+        c.check_seed()
+    path.unlink()
+    c.check_seed()
+    assert (tmp_path / "image_controls.seed").read_text().strip() == "42"
+    monkeypatch.setattr(c, "seed", 0)
+    with pytest.raises(ValueError, match="seed differs"):
+        c.check_seed()

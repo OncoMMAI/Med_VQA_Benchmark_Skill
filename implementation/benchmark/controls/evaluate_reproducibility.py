@@ -1,4 +1,5 @@
 """Repeat the direct image condition using the original tile order."""
+from benchmark import DEFAULT_SEED
 from pathlib import Path
 
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -37,7 +38,7 @@ def main():
     if not todo:
         print("All complete")
         return
-    random.Random(20261215).shuffle(todo)
+    random.Random(DEFAULT_SEED).shuffle(todo)
     r.IMAGE_PREPARATION = threading.Semaphore(2)
     name, backend, _ = r.MODELS["gpt52"]
     assert name and backend == "openai"

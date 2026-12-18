@@ -27,7 +27,7 @@ def load_prompt():
 
 def induce_group_schema(report_type, reports, prompt):
     sample_size = min(50, len(reports))
-    sample = random.sample(reports, sample_size)
+    sample = random.Random(42).sample(reports, sample_size)
 
     excerpts = []
     for r in sample:
