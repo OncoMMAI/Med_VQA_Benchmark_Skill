@@ -51,6 +51,15 @@ For the primary comparison use the two preparation commands below, inspect the p
 
 [Operations](benchmark/operations) contains input audits, checkpoint handling and alignment of existing predictions. Preserve the source and reuse flags when combining results. Never merge unmatched options or substitute a different model under the same alias. The panel evaluator checks manifest hashes and uses stable request IDs. Failed requests stay separate from scored responses.
 
+Run these checks from this directory after preparing the corresponding inputs. Neither command calls a model.
+
+- `python -m benchmark.operations.align_control_results --check-only` checks the options-only source predictions against the prepared requests. Missing or failed requests still need predictions. Invalid model answers count as completed responses.
+- `python -m benchmark.controls.evaluate_controls --coverage` checks both prepared panels, using any aligned predictions and the local checkpoint. Inspect `coverage.csv` for per-condition counts. The console counts shared requests once. An absent predictions file contributes no reused responses.
+
+For an older run, copy the matching panels, aligned predictions and checkpoint into the current input and output locations before checking coverage. The evaluator recognizes older request IDs in `control_completion/results.sqlite3` and rejects mixed or unknown IDs. Verify the original model and inputs separately because older IDs cannot establish them. New runs bind the checkpoint to the panel, protocol and configured deployments.
+
+Access denials stop queued work and block automatic retries. After restoring access, use `--retry-authorized --include-images --allow-api-images` only for authorized API image requests. Add `--single-request` to check one previously denied direct image request.
+
 [Document validation](benchmark/validation) is optional. It checks local Word tables and tracked edits against computed values. Set `VQA_DOCUMENT_DIR` to the source folder, put edited files in a sibling folder named `edited` and set `VQA_EDIT_AUTHOR` locally. Adapt document selectors to your own tables.
 
 ## Randomness

@@ -1,4 +1,4 @@
-"""Backfill options-only and align completed controls to the common 500 anchors."""
+"""Align existing model responses and identify missing options-only predictions."""
 from pathlib import Path
 
 import argparse
@@ -25,9 +25,34 @@ def anchor(row):
     return row["request_id"].rsplit("-", 1)[0]
 
 
+def options_gap(anchors, rows):
+    """Validate every available result before scheduling missing predictions."""
+    known = set()
+    for row in rows:
+        key = anchor(row)
+        if key not in anchors or not expanded.finished(row):
+            continue
+        task = anchors[key]
+        if (row["reference_letter"] != task["item"]["answer"]
+                or row["dataset"] != task["item"]["dataset"]
+                or row["cluster_key"] != expanded.cluster(task)):
+            raise ValueError("Stored prediction does not match the anchor.")
+        pair = key, row["condition"]
+        if pair in known:
+            raise ValueError("Duplicate prediction for an anchor and condition.")
+        known.add(pair)
+    return [
+        {"item": task["item"], "config": task["config"], "id": f"{key}-options_only",
+         "condition": "options_only"}
+        for key, task in anchors.items() if (key, "options_only") not in known
+    ]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--workers", type=int, default=12)
+    parser.add_argument("--check-only", action="store_true",
+                        help="Count options-only gaps in the input table without inference.")
     args = parser.parse_args()
     os.umask(0o077)
     OUT.mkdir(parents=True, exist_ok=True)
@@ -35,10 +60,14 @@ def main():
     anchors = {task["id"].rsplit("-", 1)[0]: task for task in tasks if task["condition"] == "wrong_image"}
     assert len(anchors) == 500 and set(Counter(t["item"]["dataset"] for t in anchors.values()).values()) == {100}
 
-    historical = read(SOURCE / "expanded_predictions.csv")
-    old_options = {anchor(row) for row in historical if row["condition"] == "options_only"} & anchors.keys()
-    missing = [{**task, "id": f"{key}-options_only", "condition": "options_only"}
-               for key, task in anchors.items() if key not in old_options]
+    table = SOURCE / "expanded_predictions.csv"
+    historical = read(table) if table.exists() else []
+    missing = options_gap(anchors, historical)
+    print(f"Options only: {len(anchors)} anchors, {len(missing)} missing from the input table.")
+    if args.check_only:
+        return
+    if not table.is_file():
+        raise FileNotFoundError("Alignment requires a source table. Use evaluate_controls for a fresh run.")
     expanded.OUTPUT = OUT
     if missing:
         expanded.run(missing, digest, args.workers, False)
@@ -61,11 +90,13 @@ def main():
         }
 
     for row in historical:
-        if anchor(row) in anchors:
+        if anchor(row) in anchors and expanded.finished(row):
             add(MODEL, row["condition"] + "_direct", anchor(row), row["original_reference_match"],
                 row["reference_letter"], "answered" if row["status"] == "scored" else "invalid")
     for task in missing:
         r = backfill[task["id"]]
+        if not expanded.finished(r):
+            raise ValueError("Unfinished requests cannot be scored as invalid responses.")
         reference = task["item"]["answer"]
         add(MODEL, "options_only_direct", task["id"].rsplit("-", 1)[0], r["prediction"] == reference,
             reference, "answered" if r["status"] == "scored" else "invalid", "new_backfill")
@@ -88,7 +119,14 @@ def main():
     by_method = defaultdict(dict)
     for (model, method, key), row in predictions.items():
         by_method[model, method][key] = row
-    assert len(by_method) == 19 and all(set(rows) == set(anchors) for rows in by_method.values())
+    expected = {(MODEL, condition + "_direct") for condition in expanded.EXPECTED}
+    expected.update((MODEL, condition + "_two_stage") for condition in ("sighted", "wrong_image", "text_only"))
+    expected.add((MODEL, "text_only_explicit_refusal"))
+    expected.add(("gpt52", "question_only_two_stage"))
+    expected.update((model, method) for model in ("medgemma4", "qwen8", "gpt5", "gpt52", "claude")
+                    for method in ("text_only_two_stage", "text_only_explicit_refusal"))
+    if set(by_method) != expected or any(set(rows) != set(anchors) for rows in by_method.values()):
+        raise ValueError("Incomplete archive. Check each model, method and anchor before paired analysis.")
     stats, contrasts = [], []
     for (model, method), rows in sorted(by_method.items()):
         for dataset in ("all", *expanded.experiment.review.COHORTS):
@@ -111,7 +149,7 @@ def main():
     expanded.experiment.csv_write(OUT / "paired_contrasts.csv", contrasts)
     expanded.experiment.write_json(OUT / "provenance.json", {
         "source_manifest_sha256": digest, "anchors": len(anchors), "model_method_cells": len(by_method),
-        "options_only_reused": len(old_options), "options_only_backfill": len(missing),
+        "options_only_reused": len(anchors) - len(missing), "options_only_backfill": len(missing),
         "backfill_model": expanded.MODEL, "snapshot": expanded.WEIGHTS,
         "backfill_protocol": expanded.PROTOCOL, "backfill_prompt": expanded.SYSTEM,
         "wrong_image_metric": "agreement with anchor reference",

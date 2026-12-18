@@ -2,7 +2,7 @@
 from pathlib import Path
 
 import argparse
-from benchmark.operations import recovery
+from benchmark.operations import checkpoints, recovery
 import base64
 import io
 import csv
@@ -10,7 +10,7 @@ import hashlib
 import json
 import os
 import sqlite3
-from collections import OrderedDict, defaultdict
+from collections import Counter, OrderedDict, defaultdict
 from concurrent.futures import Future, ThreadPoolExecutor, as_completed
 from functools import lru_cache
 from itertools import combinations
@@ -46,8 +46,6 @@ MODELS = {
     "gpt52": (api.MODELS["gpt52"].model, "openai", None),
     "claude": (api.MODELS["claude"].model, "claude", None),
 }
-# Part of the stable request hash used by existing checkpoints.
-REQUEST_NAMESPACE = "revision_500_controls_v1"
 PROTOCOL = "paired_controls_v1"
 API_LUNG_MAX_IMAGE_SIZE = 1536
 
@@ -65,11 +63,33 @@ def anchor(task):
     return task["id"].rsplit("-", 1)[0]
 
 
-def task_key(model, method, task):
-    payload = [REQUEST_NAMESPACE, model, method, task["id"], task.get("donor") if task["condition"] == "wrong_image" else None]
+def task_key(model, method, task, namespace=PROTOCOL):
+    payload = [namespace, model, method, task["id"], task.get("donor") if task["condition"] == "wrong_image" else None]
     if model == "claude" and uses_lung_image_cap(model, task):
         payload.append(API_LUNG_MAX_IMAGE_SIZE)
+    if namespace == PROTOCOL:
+        payload.append(checkpoints.fingerprint(task))
     return hash_bytes(json.dumps(payload).encode())
+
+
+def read_predictions(path):
+    """Index partial prior predictions without treating failed jobs as responses."""
+    if not path.is_file():
+        return {}
+    predictions = {}
+    with path.open(newline="") as handle:
+        for row in csv.DictReader(handle):
+            key = row["model"], row["method"], row["anchor_id"]
+            if row["decision"] in ("", "failed", "pending", "execution_error"):
+                continue
+            if key in predictions:
+                raise ValueError("Duplicate model, method and anchor in prior predictions.")
+            if row["correct"] not in {"0", "1"} or row["decision"] not in {
+                "answered", "invalid", "refused", "unresolved"
+            }:
+                raise ValueError("Invalid decision or score in prior predictions.")
+            predictions[key] = row
+    return predictions
 
 
 def build_plan():
@@ -81,9 +101,12 @@ def build_plan():
             raise ValueError(f"{panel} does not match the frozen manifest.")
         tasks = json.loads(data)
         panels[panel] = {(anchor(t), t["condition"]): t for t in tasks}
-        assert len(tasks) == len(panels[panel]) == 2000
-    with PRIOR.open(newline="") as handle:
-        prior = {(r["model"], r["method"], r["anchor_id"]): r for r in csv.DictReader(handle)}
+        conditions = {condition for condition, _ in METHODS.values()}
+        anchors = {key for key, _ in panels[panel]}
+        expected = {(key, condition) for key in anchors for condition in conditions}
+        if not anchors or expected != panels[panel].keys() or len(tasks) != len(expected):
+            raise ValueError(f"Incomplete or duplicate control tasks in {panel}.")
+    prior = read_predictions(PRIOR)
     orig = panels[PANELS[0]]
     seen = {}
     plan = []
@@ -96,9 +119,12 @@ def build_plan():
                     req = task_key(model, method, task)
                     old = prior.get((model, method, key)) if task == orig.get((key, condition)) else None
                     if old and not uses_lung_image_cap(model, task):
+                        if (old["dataset"] != task["item"]["dataset"]
+                                or old["cluster_key"] != expanded.cluster(task)):
+                            raise ValueError("Prior prediction does not match the cohort or patient.")
                         seen[req] = old
                     plan.append((panel, model, method, req, task))
-    assert len(plan) == 45000
+
     return plan, seen
 
 
@@ -358,14 +384,15 @@ def run(plan, reused, db, model, workers, include_images, allow_api_images, phas
         return 0
     tasks = dict(sorted(tasks.items(), key=lambda entry: entry[1][1]["condition"] in {"sighted", "wrong_image"}))
     cfg = {"backend": backend, "model_name": name, "llm_port": port}
-    if backend == "openai":
-        os.environ["AZURE_API_KEY"] = os.environ.get("AZURE_API_KEY") or os.environ["AZURE_API_KEY"]
     failed = 0
     with expanded.benchmark.get_client(cfg) as configured_client:
         client = configured_client.with_options(timeout=75 if backend != "vllm" else 240, max_retries=0 if single_request else 1)
         if backend == "vllm" and name not in {m.id for m in client.models.list().data}:
             raise RuntimeError("Unexpected local model.")
+        access_denied = False
         for phase in phases:
+            if access_denied:
+                break
             saved = {k: (a, d) for k, a, d in db.execute("SELECT id, answer, decision FROM results")}
             pending = [(k, m, t) for k, (m, t) in tasks.items()
                        if (phase == "answer" and saved.get(k, (None, None))[0] is None)
@@ -383,6 +410,7 @@ def run(plan, reused, db, model, workers, include_images, allow_api_images, phas
                         raw = future.result()
                     except Exception as error:
                         failed += 1
+                        access_denied |= recovery.response_status(error) in recovery.DENIED
                         recovery.record_failure(db, error, k, phase, model, m, t["item"]["dataset"],
                                                 backend, jobs, failed, single_request)
                         continue
@@ -400,7 +428,7 @@ def run(plan, reused, db, model, workers, include_images, allow_api_images, phas
                     if n % 100 == 0 or n == len(pending):
                         print(model, phase, n, "/", len(pending), flush=True)
     if failed:
-        print(f"{failed} API or runtime failures remain eligible for retry.", flush=True)
+        print(f"{failed} requests failed. Check coverage and failure categories before resuming.", flush=True)
     return failed
 
 
@@ -424,7 +452,11 @@ def finalize(plan, reused, db, allow_missing=False):
                "correct": correct, "decision": decision, "reused": int(k in reused)}
         results.append(row)
         groups[panel, model, method][row["anchor_id"]] = row
-    assert len(results) + len(incomplete) * 500 == 45000 and all(len(rows) == 500 for rows in groups.values())
+    expected = Counter((p, m, method) for p, m, method, _, _ in plan)
+    if not results:
+        raise ValueError("No complete control cells to summarize.")
+    if any(len(groups[cell]) != n for cell, n in expected.items() if cell not in incomplete):
+        raise ValueError("Duplicate or missing anchors in a complete control cell.")
     contrasts = []
     for panel in PANELS:
         for model in MODELS:
@@ -435,10 +467,15 @@ def finalize(plan, reused, db, allow_missing=False):
                 for dataset in ("all", *experiment.review.COHORTS):
                     paired = [(r["cluster_key"], r["correct"] - y[k]["correct"]) for k, r in x.items()
                               if dataset in {"all", r["dataset"]}]
+                    if not paired:
+                        continue
                     contrasts.append({"panel": panel, "model": model, "method": a, "comparison": b,
                                       "dataset": dataset, **experiment.cluster_stats(paired)})
     experiment.csv_write(OUT / "predictions.csv", results)
-    experiment.csv_write(OUT / "paired_contrasts.csv", contrasts)
+    if contrasts:
+        experiment.csv_write(OUT / "paired_contrasts.csv", contrasts)
+    else:
+        (OUT / "paired_contrasts.csv").write_text("panel,model,method,comparison,dataset,n,clusters,estimate,ci_low,ci_high\n")
     experiment.write_json(OUT / "provenance.json", {
         "panels": PANELS, "methods": METHODS, "models": MODELS, "protocol": PROTOCOL,
         "incomplete_cells": sorted(incomplete), "missing_unique_results": len(missing),
@@ -468,11 +505,16 @@ def main():
     parser.add_argument("--include-images", action="store_true")
     parser.add_argument("--allow-api-images", action="store_true")
     parser.add_argument("--skip-image-dataset", action="append", default=[], choices=experiment.review.COHORTS)
+    run_mode.add_argument("--coverage", action="store_true", help="Report missing predictions without model calls.")
     args = recovery.parse_options(parser)
     os.umask(0o077)
     OUT.mkdir(parents=True, exist_ok=True)
     plan, reused = build_plan()
     with connect() as db:
+        plan, reused = checkpoints.bind(db, plan, reused, PROTOCOL, task_key, MODELS, persist=bool(args.model))
+        for key, correct, decision in db.execute("SELECT id, correct, decision FROM results WHERE decision IS NOT NULL"):
+            if key in reused and (correct, decision) != (int(reused[key]["correct"]), reused[key]["decision"]):
+                raise ValueError("Checkpoint and aligned predictions disagree.")
         phases = ("answer", "extract") if args.phase == "both" else (args.phase,)
         failures = (run(plan, reused, db, args.model, args.workers, args.include_images, args.allow_api_images, phases, args.skip_image_dataset, args.skip_prior_bad_requests, args.retry_authorized, args.single_request)
                     if args.model else 0)

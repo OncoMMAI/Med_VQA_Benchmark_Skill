@@ -32,14 +32,19 @@ def main():
     plan, _ = controls.build_plan()
     predictions = pd.read_csv(out / "predictions.csv")
     keys = ["panel", "model", "method", "anchor_id"]
-    assert len(predictions) == 45000 and not predictions.duplicated(keys).any()
+    expected = {(panel, model, method, controls.anchor(task), task["item"]["dataset"])
+                for panel, model, method, _, task in plan}
+    actual = set(predictions[keys + ["dataset"]].itertuples(index=False, name=None))
+    if actual != expected or len(predictions) != len(plan) or predictions.duplicated(keys).any():
+        raise ValueError("Predictions must match every planned condition and cohort exactly once.")
 
     decisions = (
         predictions.groupby(["panel", "dataset", "model", "method", "decision"])
         .size().unstack(fill_value=0)
     )
     decisions["n"] = decisions.sum(axis=1)
-    assert decisions["n"].eq(100).all()
+    if decisions["n"].sum() != len(plan):
+        raise ValueError("Missing response decisions.")
     decisions.to_csv(out / "supplement_response_status.csv")
 
     transitions = []
@@ -79,7 +84,7 @@ def main():
     for panel in controls.PANELS:
         for cohort in controls.experiment.review.COHORTS:
             items = [item for (p, _), item in panels.items() if p == panel and item["dataset"] == cohort]
-            assert len(items) == 100 and all(item["type"] == "specific" for item in items)
+            assert items and all(item["type"] == "specific" for item in items)
             bias.extend(length_baselines(cohort, panel, [
                 (item["answer"], item["choices"]) for item in items
             ]))
