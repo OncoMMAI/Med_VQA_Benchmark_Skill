@@ -15,9 +15,9 @@ def code_quality_checks(question):
     return True, None
 
 def merge():
-    t1_path = "./artifacts/vqa_generation/lung_ct/current/type1_filtered.json"
-    t2_path = "./artifacts/vqa_generation/lung_ct/current/type2_all.json"
-    out_path = "./artifacts/vqa_generation/lung_ct/current/vqa_dataset.json"
+    t1_path = os.path.join(os.getenv("VQA_ARTIFACTS_DIR", "./artifacts"), "vqa_generation/lung_ct/current/type1_filtered.json")
+    t2_path = os.path.join(os.getenv("VQA_ARTIFACTS_DIR", "./artifacts"), "vqa_generation/lung_ct/current/type2_all.json")
+    out_path = os.path.join(os.getenv("VQA_ARTIFACTS_DIR", "./artifacts"), "vqa_generation/lung_ct/current/vqa_dataset.json")
     
     if not os.path.exists(t1_path):
         print("Type 1 file missing")

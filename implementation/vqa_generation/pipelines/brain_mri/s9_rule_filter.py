@@ -11,7 +11,7 @@ import random
 from collections import Counter
 
 CODE_ROOT = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.abspath(os.environ.get("VQA_OUTPUT_DIR", os.path.join(CODE_ROOT, "..", "..", "..", "artifacts", "vqa_generation", "brain_mri", "current")))
+ROOT = os.path.abspath(os.environ.get("VQA_OUTPUT_DIR", os.path.join(os.getenv("VQA_ARTIFACTS_DIR", os.path.join(CODE_ROOT, "..", "..", "..", "artifacts")), "vqa_generation", "brain_mri", "current")))
 
 DWI_KEYWORDS = [
     "restricted diffusion", "dwi", "diffusion weighted", "diffusion-weighted",

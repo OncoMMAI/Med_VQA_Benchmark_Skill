@@ -18,9 +18,9 @@ def code_quality_checks(question):
     return True, None
 
 def merge_and_export():
-    type1_path = "./artifacts/vqa_generation/lung_ct/current/type1_questions.json"
-    type2_path = "./artifacts/vqa_generation/lung_ct/current/type2_dry_run.json"
-    output_path = "./artifacts/vqa_generation/lung_ct/current/vqa_dataset.json"
+    type1_path = os.path.join(os.getenv("VQA_ARTIFACTS_DIR", "./artifacts"), "vqa_generation/lung_ct/current/type1_questions.json")
+    type2_path = os.path.join(os.getenv("VQA_ARTIFACTS_DIR", "./artifacts"), "vqa_generation/lung_ct/current/type2_dry_run.json")
+    output_path = os.path.join(os.getenv("VQA_ARTIFACTS_DIR", "./artifacts"), "vqa_generation/lung_ct/current/vqa_dataset.json")
     
     with open(type1_path, 'r') as f:
         type1_qs = json.load(f)

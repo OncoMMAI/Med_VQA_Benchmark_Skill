@@ -1,11 +1,6 @@
 """
-Step 10: LLM-based quality check with checkpoint/resume.
+Step 10: LLM-based quality check with high parallelism and checkpoint/resume.
 Operates on the rule-filtered vqa_dataset.json.
-
-- Minimal prompt (short input -> faster generation)
-- Structured output constraint (just JSON bool + short reason)
-- Checkpoint every result (kill-safe, resume without re-processing)
-- Conservative on errors (auto-pass if LLM fails — already rule-filtered)
 
 Input:  vqa_dataset.json
 Output: vqa_dataset_qc.json + qc_rejected.json
@@ -17,21 +12,15 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from llm_utils import call_llm
 
 CODE_ROOT = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.abspath(os.environ.get("VQA_OUTPUT_DIR", os.path.join(CODE_ROOT, "..", "..", "..", "artifacts", "vqa_generation", "brain_mri", "current")))
+ROOT = os.path.abspath(os.environ.get("VQA_OUTPUT_DIR", os.path.join(os.getenv("VQA_ARTIFACTS_DIR", os.path.join(CODE_ROOT, "..", "..", "..", "artifacts")), "vqa_generation", "brain_mri", "current")))
 INPUT_FILE = os.path.join(ROOT, "vqa_dataset.json")
 CHECKPOINT_FILE = os.path.join(ROOT, "qc_checkpoint.jsonl")
 OUTPUT_FILE = os.path.join(ROOT, "vqa_dataset_qc.json")
 REJECTED_FILE = os.path.join(ROOT, "qc_rejected.json")
 
-MAX_WORKERS = int(os.getenv("VQA_LLM_MAX_WORKERS", "1"))
+MAX_WORKERS = 32
 
 # Optimized prompt: minimal context, constrained output format.
-# Key insight from prior run analysis:
-#   - 53% rejections = temporal comparison (needs prior imaging)
-#   - 19% = needs clinical history / references "the report"
-#   - 12% = ambiguous/debatable answer
-#   - 16% = poorly constructed options
-# The prompt targets exactly these failure modes.
 PROMPT = """Judge this brain MRI VQA question. Reply ONLY with JSON.
 
 FAIL if:
@@ -53,7 +42,7 @@ def check_one(q):
     opts = " | ".join(q["options"])
     prompt = PROMPT.format(question=q["question"], options=opts, answer=q["answer"])
     try:
-        resp = call_llm(prompt, timeout=120)
+        resp = call_llm(prompt, temperature=0, timeout=120)
         start = resp.find("{")
         end = resp.rfind("}")
         if start == -1 or end == -1:

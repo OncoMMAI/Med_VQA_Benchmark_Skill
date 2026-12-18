@@ -9,10 +9,10 @@ import os
 from collections import Counter
 
 CODE_ROOT = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.abspath(os.environ.get("VQA_OUTPUT_DIR", os.path.join(CODE_ROOT, "..", "..", "..", "artifacts", "vqa_generation", "combined", "current")))
+ROOT = os.path.abspath(os.environ.get("VQA_OUTPUT_DIR", os.path.join(os.getenv("VQA_ARTIFACTS_DIR", os.path.join(CODE_ROOT, "..", "..", "..", "artifacts")), "vqa_generation", "combined", "current")))
 INPUT_FILE = os.path.join(ROOT, "vqa_dataset_qc.json")
-NOPDGM_OUT = "./legacy/vqa_generation/nopdgm/vqa_dataset.json"
-PDGM_OUT = "./legacy/vqa_generation/pdgm/vqa_dataset.json"
+NOPDGM_OUT = os.path.join(os.getenv("VQA_SPLIT_DIR", "./legacy/vqa_generation"), "nopdgm/vqa_dataset.json")
+PDGM_OUT = os.path.join(os.getenv("VQA_SPLIT_DIR", "./legacy/vqa_generation"), "pdgm/vqa_dataset.json")
 
 
 NOPDGM_FIELDS = [

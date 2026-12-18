@@ -12,9 +12,14 @@ from tqdm import tqdm
 from llm_utils import call_llm
 
 CODE_ROOT = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.abspath(os.environ.get("VQA_OUTPUT_DIR", os.path.join(CODE_ROOT, "..", "..", "..", "artifacts", "vqa_generation", "brain_mri", "current")))
+ROOT = os.path.abspath(os.environ.get("VQA_OUTPUT_DIR", os.path.join(os.getenv("VQA_ARTIFACTS_DIR", os.path.join(CODE_ROOT, "..", "..", "..", "artifacts")), "vqa_generation", "brain_mri", "current")))
 
-MAX_WORKERS = int(os.getenv("VQA_LLM_MAX_WORKERS", "1"))
+with open(os.path.join(CODE_ROOT, "assets", "llm_config.json")) as f:
+    LLM_CONFIG = json.load(f)
+
+# Concurrency: env override lets an Azure run use more workers than the local
+# vLLM default without editing the committed config.
+MAX_WORKERS = int(os.environ.get("VQA_LLM_MAX_WORKERS", LLM_CONFIG.get("max_workers", 8)))
 
 INPUT_FILE = os.path.join(ROOT, "structured_reports.jsonl")
 OUTPUT_FILE = os.path.join(ROOT, "type2_raw.json")
@@ -62,7 +67,7 @@ def process_report(report):
     )
 
     try:
-        content = call_llm(prompt, timeout=600)
+        content = call_llm(prompt, temperature=0.7, timeout=600)
 
         raw_items = robust_json_extract(content)
         valid_items = []

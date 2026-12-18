@@ -20,6 +20,6 @@ def build_pool(input_file, output_file):
     print(f"Answer pool saved to {output_file}")
 
 if __name__ == "__main__":
-    input_path = "./vqa_generation/data_sources/lung_ct/reports.json"
+    input_path = os.path.join(os.getenv("VQA_SOURCE_DIR", "./vqa_generation/data_sources"), "lung_ct/reports.json")
     output_path = "./vqa_generation/pipelines/lung_ct/assets/answer_pool.json"
     build_pool(input_path, output_path)

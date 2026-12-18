@@ -5,6 +5,7 @@ Build per-case CT liver VLM payloads from existing QA labels + saved phase grid 
 
 from __future__ import annotations
 
+import os
 import argparse
 import json
 import re
@@ -14,22 +15,23 @@ from typing import Any, Dict, List, Mapping, Sequence, Tuple
 
 try:
     from conversation_prompts_liver_ct import (
-        template_library as CASE_SPECIFIC_TEMPLATES,
-        universal_question_specs as UNIVERSAL_QUESTION_SPECS,
+        CASE_SPECIFIC_TEMPLATES,
+        UNIVERSAL_QUESTION_SPECS,
     )
 except ModuleNotFoundError:
     _THIS_DIR = Path(__file__).resolve().parent
     if str(_THIS_DIR) not in sys.path:
         sys.path.insert(0, str(_THIS_DIR))
     from conversation_prompts_liver_ct import (
-        template_library as CASE_SPECIFIC_TEMPLATES,
-        universal_question_specs as UNIVERSAL_QUESTION_SPECS,
+        CASE_SPECIFIC_TEMPLATES,
+        UNIVERSAL_QUESTION_SPECS,
     )
 
-DATASET_ROOT = Path(__file__).resolve().parents[1]
-PROJECT_ROOT = DATASET_ROOT.parents[1]
+CODE_ROOT = Path(__file__).resolve().parents[3]
+DATASET_ROOT = Path(os.getenv("VQA_DATASETS_DIR", CODE_ROOT / "datasets")) / "liver_ct"
+PROJECT_ROOT = CODE_ROOT
 DEFAULT_QAGEN_DIR = (
-    PROJECT_ROOT / "artifacts" / "dataset_preparation" / "liver_ct"
+    Path(os.getenv("VQA_ARTIFACTS_DIR", PROJECT_ROOT / "artifacts")) / "dataset_preparation" / "liver_ct"
     / "liver_ct_qagen_outputs"
 )
 DEFAULT_IMAGE_ROOT = DATASET_ROOT / "images" / "rendered"

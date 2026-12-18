@@ -77,7 +77,7 @@ def generate_type1_mcqs(structured_reports, answer_pool, schema):
     return questions
 
 if __name__ == "__main__":
-    with open("./vqa_generation/data_sources/lung_ct/reports.json", 'r') as f:
+    with open(os.path.join(os.getenv("VQA_SOURCE_DIR", "./vqa_generation/data_sources"), "lung_ct/reports.json"), 'r') as f:
         structured_reports = json.load(f)
     with open("./vqa_generation/pipelines/lung_ct/assets/answer_pool.json", 'r') as f:
         answer_pool = json.load(f)
@@ -85,6 +85,6 @@ if __name__ == "__main__":
         schema = json.load(f)
 
     type1_qs = generate_type1_mcqs(structured_reports, answer_pool, schema)
-    with open("./artifacts/vqa_generation/lung_ct/current/type1_questions.json", "w") as f:
+    with open(os.path.join(os.getenv("VQA_ARTIFACTS_DIR", "./artifacts"), "vqa_generation/lung_ct/current/type1_questions.json"), "w") as f:
         json.dump(type1_qs, f, indent=2)
     print(f"Generated {len(type1_qs)} Type 1 questions.")

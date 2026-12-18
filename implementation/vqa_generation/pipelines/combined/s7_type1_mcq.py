@@ -9,7 +9,7 @@ import os
 import sys
 
 CODE_ROOT = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.abspath(os.environ.get("VQA_OUTPUT_DIR", os.path.join(CODE_ROOT, "..", "..", "..", "artifacts", "vqa_generation", "combined", "current")))
+ROOT = os.path.abspath(os.environ.get("VQA_OUTPUT_DIR", os.path.join(os.getenv("VQA_ARTIFACTS_DIR", os.path.join(CODE_ROOT, "..", "..", "..", "artifacts")), "vqa_generation", "combined", "current")))
 sys.path.insert(0, os.path.join(CODE_ROOT, "assets"))
 from templates import QUESTION_TEMPLATES
 

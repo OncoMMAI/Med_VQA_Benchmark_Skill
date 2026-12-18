@@ -9,7 +9,7 @@ from collections import defaultdict
 from llm_utils import call_llm
 
 CODE_ROOT = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.abspath(os.environ.get("VQA_OUTPUT_DIR", os.path.join(CODE_ROOT, "..", "..", "..", "artifacts", "vqa_generation", "brain_mri", "current")))
+ROOT = os.path.abspath(os.environ.get("VQA_OUTPUT_DIR", os.path.join(os.getenv("VQA_ARTIFACTS_DIR", os.path.join(CODE_ROOT, "..", "..", "..", "artifacts")), "vqa_generation", "brain_mri", "current")))
 INPUT_FILE = os.path.join(ROOT, "structured_reports.jsonl")
 SCHEMA_PATH = os.path.join(CODE_ROOT, "assets", "schema.json")
 OUTPUT_FILE = os.path.join(CODE_ROOT, "assets", "answer_pool.json")
@@ -54,7 +54,7 @@ Valid options: {valid_options}
 Observed: {json.dumps(values)}"""
 
     try:
-        response = call_llm(prompt)
+        response = call_llm(prompt, temperature=0)
         start = response.find("[")
         end = response.rfind("]")
         if start == -1 or end == -1:

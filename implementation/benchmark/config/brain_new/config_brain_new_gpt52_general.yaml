@@ -1,0 +1,24 @@
+backend: openai
+model_name: gpt-5.2
+llm_port: 8003
+modality: MRI
+system_prompt: auto
+input_file: ../datasets/brain_mri_new/mcq/unified_general_brain_new.json
+output_file: ../artifacts/benchmark_results/standard/brain_new/general/gpt52_general_brain_new.json
+image_grid_split: 1
+max_workers: 40
+max_retries: 3
+max_tokens: 45536
+seed: 42
+limit_cases: null
+force_overwrite: false
+valid_only: false
+sample_questions: null
+sample_mode: case
+max_image_size: null
+save_interval: 25
+log_interval: 100
+debug: false
+nifti_mode: mri
+pil_patterns:
+  default: '*.nii.gz'

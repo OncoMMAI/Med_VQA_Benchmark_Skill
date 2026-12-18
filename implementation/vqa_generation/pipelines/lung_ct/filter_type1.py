@@ -1,3 +1,4 @@
+import os
 import json
 
 def code_quality_checks(question):
@@ -14,7 +15,7 @@ def code_quality_checks(question):
     return True, None
 
 if __name__ == "__main__":
-    with open("./artifacts/vqa_generation/lung_ct/current/type1_questions.json", 'r') as f:
+    with open(os.path.join(os.getenv("VQA_ARTIFACTS_DIR", "./artifacts"), "vqa_generation/lung_ct/current/type1_questions.json"), 'r') as f:
         qs = json.load(f)
     
     filtered = []
@@ -26,7 +27,7 @@ if __name__ == "__main__":
         else:
             dropped += 1
             
-    with open("./artifacts/vqa_generation/lung_ct/current/type1_filtered.json", "w") as f:
+    with open(os.path.join(os.getenv("VQA_ARTIFACTS_DIR", "./artifacts"), "vqa_generation/lung_ct/current/type1_filtered.json"), "w") as f:
         json.dump(filtered, f, indent=2)
     
     print(f"Type 1: {len(filtered)} passed, {dropped} dropped.")

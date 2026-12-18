@@ -32,16 +32,14 @@ import pandas as pd
 from PIL import Image
 
 
-DATASET_ROOT = Path(__file__).resolve().parents[1]
+CODE_ROOT = Path(__file__).resolve().parents[3]
+DATASET_ROOT = Path(os.getenv("VQA_DATASETS_DIR", CODE_ROOT / "datasets")) / "liver_ct"
 DEFAULT_CSV = DATASET_ROOT / "manifests" / "cases.csv"
-DEFAULT_DATA_ROOT = (
-    "/site/liver/"
-    "datasets/organized_folder_mri_ct_liver_longitudinal"
-)
+DEFAULT_DATA_ROOT = os.getenv("LIVER_CT_ROOT", str(DATASET_ROOT / "source"))
 DEFAULT_OUTPUT_DIR = DATASET_ROOT / "images" / "rendered"
-PROJECT_ROOT = DATASET_ROOT.parents[1]
-DEFAULT_CACHE_ROOT = PROJECT_ROOT / "artifacts" / "cache" / "datasets" / "liver_ct"
-DEFAULT_PREP_ROOT = PROJECT_ROOT / "artifacts" / "dataset_preparation" / "liver_ct"
+PROJECT_ROOT = CODE_ROOT
+DEFAULT_CACHE_ROOT = Path(os.getenv("VQA_ARTIFACTS_DIR", PROJECT_ROOT / "artifacts")) / "cache" / "datasets" / "liver_ct"
+DEFAULT_PREP_ROOT = Path(os.getenv("VQA_ARTIFACTS_DIR", PROJECT_ROOT / "artifacts")) / "dataset_preparation" / "liver_ct"
 
 MRN_COL = "Encrypted Patient MRN"
 ACCN_COL = "Encrypted Accession Number"

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Convert liver CT VLM benchmark data into the unified JSON format for evaluation.
+Convert liver CT VLM benchmark data into the unified JSON format consumed by benchmark_vqa.py.
 
 Reads
 -----
@@ -22,6 +22,7 @@ e.g. Arterial_6x6.png, Portal_venous_6x6.png, Delay_6x6.png, Non-contrast_6x6.pn
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 from typing import Any, Dict, List
@@ -35,11 +36,11 @@ if str(_THIS_DIR) not in sys.path:
 
 from liver_ct_qa_payload_generator import generate_case_qa_payload
 
-DATASET_ROOT = _THIS_DIR.parent
-PROJECT_ROOT = DATASET_ROOT.parents[1]
+PROJECT_ROOT = _THIS_DIR.parents[2]
+DATASET_ROOT = Path(os.getenv("VQA_DATASETS_DIR", PROJECT_ROOT / "datasets")) / "liver_ct"
 CASES_CSV = DATASET_ROOT / "manifests" / "cases.csv"
 QAGEN_DIR = (
-    PROJECT_ROOT / "artifacts" / "dataset_preparation" / "liver_ct"
+    Path(os.getenv("VQA_ARTIFACTS_DIR", PROJECT_ROOT / "artifacts")) / "dataset_preparation" / "liver_ct"
     / "liver_ct_qagen_outputs"
 )
 IMAGE_ROOT = DATASET_ROOT / "images" / "rendered"

@@ -559,7 +559,7 @@ Output (`assets/output_schema.json` defines the contract):
 [
   {
     "question_id": "q1_00001",
-    "image_path": "/data/images/case_001.dcm",
+    "image_path": "images/case_001.dcm",
     "modality": "CT",
     "report_type": "pre-op",
     "question": "Is there a tumor present in this image?",
@@ -571,7 +571,7 @@ Output (`assets/output_schema.json` defines the contract):
   },
   {
     "question_id": "q2_00001",
-    "image_path": "/data/images/case_001.dcm",
+    "image_path": "images/case_001.dcm",
     "modality": "CT",
     "report_type": "pre-op",
     "question": "Where is the primary tumor located?",

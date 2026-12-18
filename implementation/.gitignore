@@ -12,3 +12,7 @@ __pycache__/
 *.jpg
 vqa_generation/data_sources/
 **/assets/*
+
+local.env
+*.local.env
+.pytest_cache/

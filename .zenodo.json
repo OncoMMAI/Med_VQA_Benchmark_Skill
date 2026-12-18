@@ -12,7 +12,7 @@
   ],
   "upload_type": "software",
   "license": "Apache-2.0",
-  "description": "Medical image VQA generation workflow, example code and prompts.",
+  "description": "Generation skill and reference implementation for an oncology imaging benchmark. Includes synthetic examples, cohort-specific templates, screening and evaluation protocols, and paired analyses. Clinical data are excluded.",
   "keywords": [
     "medical imaging",
     "visual question answering",

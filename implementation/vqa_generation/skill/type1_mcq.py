@@ -111,7 +111,7 @@ if __name__ == "__main__":
     reports = [
         {
             "report_id": "001",
-            "image_path": "/data/images/001.dcm",
+            "image_path": "images/001.dcm",
             "modality": "CT",
             "report_type": "pre-op",
             "structured": {"has_tumor": "yes", "tumor_location": "liver"},

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Convert liver MRI VLM benchmark data into the unified JSON format for evaluation.
+Convert liver MRI VLM benchmark data into the unified JSON format consumed by benchmark_vqa.py.
 
 Reads
 -----
@@ -19,15 +19,17 @@ Image mode is "pil": images are pre-rendered PNG slices at
 
 from __future__ import annotations
 
+import os
 import json
 import re
 from pathlib import Path
 from typing import Any, Dict, List
 
-DATASET_ROOT = Path(__file__).resolve().parents[1]
-PROJECT_ROOT = DATASET_ROOT.parents[1]
+CODE_ROOT = Path(__file__).resolve().parents[3]
+DATASET_ROOT = Path(os.getenv("VQA_DATASETS_DIR", CODE_ROOT / "datasets")) / "liver_mri"
+PROJECT_ROOT = CODE_ROOT
 QAGEN_DIR = (
-    PROJECT_ROOT / "artifacts" / "dataset_preparation" / "liver_mri"
+    Path(os.getenv("VQA_ARTIFACTS_DIR", PROJECT_ROOT / "artifacts")) / "dataset_preparation" / "liver_mri"
     / "liver_mri_qagen_outputs"
 )
 IMAGE_ROOT = DATASET_ROOT / "images" / "rendered"

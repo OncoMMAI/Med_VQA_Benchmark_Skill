@@ -65,13 +65,13 @@ def process_file(path):
 
 
 def main():
-    project_root = Path(__file__).resolve().parents[2]
+    datasets = Path(os.getenv("VQA_DATASETS_DIR", Path(__file__).resolve().parents[1] / "datasets"))
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "target",
         nargs="?",
         type=Path,
-        default=project_root / "datasets",
+        default=datasets,
         help="MCQ JSON file or directory (default: all datasets/*/mcq/*.json)",
     )
     parser.add_argument("--seed", type=int, default=42)
@@ -82,7 +82,7 @@ def main():
     if target.is_file():
         json_files = [target]
         base = target.parent
-    elif target == (project_root / "datasets").resolve():
+    elif target == datasets.resolve():
         json_files = sorted(target.glob("*/mcq/*.json"))
         base = target
     else:

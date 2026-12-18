@@ -15,7 +15,7 @@
   "_examples": [
     {
       "question_id": "q1_00001",
-      "image_path": "/data/images/case_001.dcm",
+      "image_path": "images/case_001.dcm",
       "modality": "CT",
       "report_type": "pre-op",
       "question": "Is there a tumor present in this image?",
@@ -27,7 +27,7 @@
     },
     {
       "question_id": "q1_00002",
-      "image_path": "/data/images/case_001.dcm",
+      "image_path": "images/case_001.dcm",
       "modality": "CT",
       "report_type": "pre-op",
       "question": "In which organ is the tumor located?",
@@ -39,7 +39,7 @@
     },
     {
       "question_id": "q2_00001",
-      "image_path": "/data/images/case_001.dcm",
+      "image_path": "images/case_001.dcm",
       "modality": "CT",
       "report_type": "pre-op",
       "question": "Where is the primary tumor located?",
@@ -51,7 +51,7 @@
     },
     {
       "question_id": "q2_00002",
-      "image_path": "/data/images/case_001.dcm",
+      "image_path": "images/case_001.dcm",
       "modality": "CT",
       "report_type": "pre-op",
       "question": "How would you describe the margins of the hepatic lesion?",
@@ -63,7 +63,7 @@
     },
     {
       "question_id": "q2_00003",
-      "image_path": "/data/images/case_001.dcm",
+      "image_path": "images/case_001.dcm",
       "modality": "CT",
       "report_type": "pre-op",
       "question": "What is the most likely diagnosis based on this imaging?",

@@ -8,9 +8,9 @@ import os
 import pandas as pd
 
 CODE_ROOT = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.abspath(os.environ.get("VQA_OUTPUT_DIR", os.path.join(CODE_ROOT, "..", "..", "..", "artifacts", "vqa_generation", "combined", "current")))
-CSV_PATH = "./vqa_generation/data_sources/brain_mri/selected_notes.csv"
-XLSX_PATH = "./vqa_generation/data_sources/brain_mri/pdgm_raw_notes.xlsx"
+ROOT = os.path.abspath(os.environ.get("VQA_OUTPUT_DIR", os.path.join(os.getenv("VQA_ARTIFACTS_DIR", os.path.join(CODE_ROOT, "..", "..", "..", "artifacts")), "vqa_generation", "combined", "current")))
+CSV_PATH = os.path.join(os.getenv("VQA_SOURCE_DIR", "./vqa_generation/data_sources"), "brain_mri/selected_notes.csv")
+XLSX_PATH = os.path.join(os.getenv("VQA_SOURCE_DIR", "./vqa_generation/data_sources"), "brain_mri/pdgm_raw_notes.xlsx")
 OUTPUT_PATH = os.path.join(ROOT, "merged_input.jsonl")
 
 

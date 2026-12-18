@@ -1,3 +1,4 @@
+import os
 import json
 from collections import defaultdict
 
@@ -17,7 +18,7 @@ def extract_schema(input_file):
     return final_schema
 
 if __name__ == "__main__":
-    input_path = "./vqa_generation/data_sources/lung_ct/reports.json"
+    input_path = os.path.join(os.getenv("VQA_SOURCE_DIR", "./vqa_generation/data_sources"), "lung_ct/reports.json")
     schema = extract_schema(input_path)
     
     with open("./vqa_generation/pipelines/lung_ct/assets/schema.json", "w") as f:
