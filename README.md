@@ -1,6 +1,6 @@
 # Medical Image VQA Benchmark Skill
 
-[Archived study software · v2026.12.16](https://doi.org/10.5281/zenodo.25291861)
+[Archived software · latest version](https://doi.org/10.5281/zenodo.25291860)
 
 [![arXiv](https://img.shields.io/badge/arXiv-2606.02809-b31b1b.svg)](https://arxiv.org/abs/2606.02809)
 
